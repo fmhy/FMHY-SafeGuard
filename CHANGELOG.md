@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+#### **🐞 Bug Fixes**
+
+- Fixed the Greasy Fork homepage showing "No data" after greasyfork.org redirects to a localized path such as `/en`. Localized homepages now share the listed homepage's status, while unlisted scripts and other Greasy Fork pages still need their own listing ([#105](https://github.com/fmhy/FMHY-SafeGuard/issues/105)).
+
 ## v1.4.6 (11/23/2026)
 
 #### **🔧 Enhancements**

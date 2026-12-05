@@ -150,6 +150,13 @@ SafeGuard.resources = (() => {
       listedHost === "gist.github.com" &&
       !listedPath;
     if (isGistPlatformPage) return true;
+    // greasyfork.org redirects to a locale path such as /en, /ckb or /pt-BR.
+    const isGreasyForkLocaleHome =
+      currentHost === "greasyfork.org" &&
+      listedHost === "greasyfork.org" &&
+      !listedPath &&
+      /^\/[a-z]{2,3}(?:-(?:[a-z]{2}|\d{3}))?$/.test(currentPath);
+    if (isGreasyForkLocaleHome) return true;
     const isEnteAuthRedirect =
       currentHost === "auth.ente.com" &&
       currentPath === "/login" &&
