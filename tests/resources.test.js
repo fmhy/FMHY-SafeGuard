@@ -26,6 +26,58 @@ test("unrelated Greasy Fork pages do not match when neither URL has a script ID"
   );
 });
 
+test("Greasy Fork's localized homepages match a listed homepage", () => {
+  const { urlMatchesListedResource, findMatchingListedResource } = functions;
+  for (const url of [
+    "https://greasyfork.org/en",
+    "https://greasyfork.org/en/",
+    "https://greasyfork.org/ckb",
+    "https://greasyfork.org/pt-BR",
+    "https://greasyfork.org/es-419",
+  ]) {
+    assert.equal(
+      urlMatchesListedResource(url, "https://greasyfork.org/"),
+      true,
+      url,
+    );
+  }
+  for (const url of [
+    "https://greasyfork.org/en/scripts/999999-unlisted-script",
+    "https://greasyfork.org/en/users/1",
+    "https://greasyfork.org/scripts",
+    "https://greasyfork.org/help",
+  ]) {
+    assert.equal(
+      urlMatchesListedResource(url, "https://greasyfork.org/"),
+      false,
+      url,
+    );
+  }
+  assert.equal(
+    urlMatchesListedResource(
+      "https://greasyfork.org/en",
+      "https://greasyfork.org/en/scripts/453320",
+    ),
+    false,
+  );
+
+  const index = functions.buildResourceIndex([
+    "https://greasyfork.org/",
+    "https://greasyfork.org/en/scripts/453320",
+  ]);
+  assert.equal(
+    findMatchingListedResource("https://greasyfork.org/en", index),
+    "https://greasyfork.org",
+  );
+  assert.equal(
+    findMatchingListedResource(
+      "https://greasyfork.org/en/scripts/453320-simple-sponsor-skipper",
+      index,
+    ),
+    "https://greasyfork.org/en/scripts/453320",
+  );
+});
+
 test("large resource indexes find only matching hosts and owners", () => {
   const urls = Array.from(
     { length: 25000 },
