@@ -321,6 +321,131 @@ test("shared hosts require the same path-bound resource", () => {
   );
 });
 
+test("Google Play listings only match the app with the same id", () => {
+  const { urlMatchesListedResource, findMatchingListedResource } = functions;
+  const app = (id) => `https://play.google.com/store/apps/details?id=${id}`;
+  const summit = app("com.idunnololz.summit");
+  const flud = app("com.delphicoder.flud");
+  const oneNote = `${app("com.microsoft.office.onenote")}&hl=en-us`;
+  const index = functions.buildResourceIndex([
+    // FMHY lists Google itself, which must not vouch for every Play app.
+    "https://google.com/",
+    "https://play.google.com/books",
+    summit,
+    flud,
+    oneNote,
+  ]);
+
+  for (const [url, listed] of [
+    [summit, summit],
+    [`${summit}&hl=en&gl=US`, summit],
+    [
+      "https://play.google.com/store/apps/details?hl=en&id=com.idunnololz.summit",
+      summit,
+    ],
+    [`${flud}&hl=en&gl=US`, flud],
+    [app("com.microsoft.office.onenote"), oneNote],
+    [`${app("com.microsoft.office.onenote")}&hl=de`, oneNote],
+  ]) {
+    assert.equal(urlMatchesListedResource(url, listed), true, url);
+    assert.equal(findMatchingListedResource(url, index), listed, url);
+  }
+  for (const url of [
+    app("com.whatsapp"),
+    `${app("com.whatsapp")}&hl=en-us`,
+    app("com.idunnololz.summit.other"),
+    "https://play.google.com/store/apps/details",
+    "https://play.google.com/store/apps",
+    "https://play.google.com/store/games",
+    "https://play.google.com/store",
+    "https://play.google.com/",
+  ]) {
+    assert.equal(urlMatchesListedResource(url, summit), false, url);
+    assert.equal(findMatchingListedResource(url, index), undefined, url);
+  }
+  assert.equal(
+    findMatchingListedResource("https://play.google.com/books", index),
+    "https://play.google.com/books",
+  );
+  assert.deepEqual(
+    functions.extractUniqueHostnamesFromUrls([summit, flud]),
+    [],
+  );
+});
+
+test("listings identified by a query parameter do not match other items", () => {
+  const { urlMatchesListedResource } = functions;
+  for (const [listed, sameItem, otherItem] of [
+    [
+      "https://cse.google.com/cse?cx=006:listed#gsc.tab=0",
+      "https://cse.google.com/cse?cx=006:listed&q=test",
+      "https://cse.google.com/cse?cx=006:other",
+    ],
+    [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=451698754",
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=451698754&searchtext=",
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=1",
+    ],
+    [
+      "https://marketplace.visualstudio.com/items?itemName=icrawl.discord-vscode",
+      "https://marketplace.visualstudio.com/items?itemName=icrawl.discord-vscode&ssr=false",
+      "https://marketplace.visualstudio.com/items?itemName=other.extension",
+    ],
+    [
+      "https://www.microsoft.com/en-us/download/details.aspx?id=35460",
+      "https://www.microsoft.com/en-us/download/details.aspx?id=35460&msockid=1",
+      "https://www.microsoft.com/en-us/download/details.aspx?id=1",
+    ],
+    [
+      "https://www.vim.org/scripts/script.php?script_id=2332",
+      "https://www.vim.org/scripts/script.php?script_id=2332",
+      "https://www.vim.org/scripts/script.php?script_id=1",
+    ],
+    [
+      "https://forum.spacehey.com/topic?id=90895",
+      "https://forum.spacehey.com/topic?id=90895&page=2",
+      "https://forum.spacehey.com/topic?id=1",
+    ],
+    [
+      "https://myanimelist.net/forum/?topicid=1849731",
+      "https://myanimelist.net/forum/?topicid=1849731&show=50",
+      "https://myanimelist.net/forum/?topicid=1",
+    ],
+    // Only the topic matters: the forum, post and session IDs are incidental.
+    [
+      "https://cs.rin.ru/forum/viewtopic.php?f=14&t=138413&p=3000090",
+      "https://cs.rin.ru/forum/viewtopic.php?t=138413&start=15",
+      "https://cs.rin.ru/forum/viewtopic.php?f=14&t=1",
+    ],
+    [
+      "https://cs.rin.ru/forum/viewtopic.php?p=3559996#p3559996",
+      "https://cs.rin.ru/forum/viewtopic.php?p=3559996",
+      "https://cs.rin.ru/forum/viewtopic.php?f=14&t=1",
+    ],
+    [
+      "https://rutracker.org/forum/viewforum.php?f=548",
+      "https://rutracker.org/forum/viewforum.php?f=548&start=50",
+      "https://rutracker.org/forum/viewforum.php?f=1",
+    ],
+    [
+      "https://forum.doom9.org/showthread.php?t=183479",
+      "https://forum.doom9.org/showthread.php?t=183479&page=2",
+      "https://forum.doom9.org/showthread.php?t=1",
+    ],
+  ]) {
+    assert.equal(urlMatchesListedResource(sameItem, listed), true, sameItem);
+    assert.equal(urlMatchesListedResource(otherItem, listed), false, otherItem);
+  }
+  // Parameters that only change the view are still ignored.
+  assert.equal(
+    urlMatchesListedResource(
+      "https://root-me.org/?lang=fr",
+      "https://root-me.org/?lang=en",
+    ),
+    true,
+  );
+});
+
 test("compact domain indexes deduplicate normalized hostnames", () => {
   const extractUniqueHostnamesFromUrls =
     functions.extractUniqueHostnamesFromUrls;

@@ -5,6 +5,8 @@
 #### **🐞 Bug Fixes**
 
 - Fixed the Greasy Fork homepage showing "No data" after greasyfork.org redirects to a localized path such as `/en`. Localized homepages now share the listed homepage's status, while unlisted scripts and other Greasy Fork pages still need their own listing ([#105](https://github.com/fmhy/FMHY-SafeGuard/issues/105)).
+- Fixed every Google Play app showing the star of an app listed on FMHY. Play listings now match only the app with the same `id`, regardless of language or region parameters, and unlisted apps and other store pages no longer inherit a listing's status. Google Play links are also no longer highlighted as safe in search results just because some apps are listed ([#107](https://github.com/fmhy/FMHY-SafeGuard/issues/107)).
+  - The same fix covers other listings identified by a query parameter, including Google Custom Search engines, Steam Workshop items, Visual Studio Marketplace extensions, and forum threads.
 
 ## v1.4.6 (11/23/2026)
 

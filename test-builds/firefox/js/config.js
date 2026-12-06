@@ -50,6 +50,8 @@ SafeGuard.config = (() => {
     "greasyfork.org",
     "youtube.com",
     "chromewebstore.google.com",
+    "play.google.com",
+    "cse.google.com",
     "colab.research.google.com",
     "modrinth.com",
     "f-droid.org",
@@ -77,6 +79,30 @@ SafeGuard.config = (() => {
     "gofile.io",
     "pixeldrain.com",
     "huggingface.co",
+  ]);
+
+  // Pages where a query parameter, not the path, says which item is shown.
+  // Other parameters (language, region, paging) do not affect identity. When
+  // several are given, the first one present in the listed URL is compared.
+  const itemQueryParams = new Map([
+    ["play.google.com", ["id"]],
+    ["cse.google.com", ["cx"]],
+    ["steamcommunity.com", ["id"]],
+    ["marketplace.visualstudio.com", ["itemName"]],
+    ["microsoft.com", ["id"]],
+    ["vim.org", ["script_id"]],
+    ["itsalin.com", ["id"]],
+    ["my.matterport.com", ["m"]],
+    ["forum.spacehey.com", ["id"]],
+    ["myanimelist.net", ["topicid"]],
+    ["kapitalsin.com", ["board"]],
+  ]);
+  // Standard forum software uses the same script names on every site.
+  const forumQueryParams = new Map([
+    ["viewtopic.php", ["t", "p"]],
+    ["viewforum.php", ["f"]],
+    ["showthread.php", ["t"]],
+    ["forumdisplay.php", ["fid"]],
   ]);
 
   const searchEngines = [
@@ -120,6 +146,8 @@ SafeGuard.config = (() => {
     newListingDays,
     subdomainHostingHosts,
     sharedResourceHosts,
+    itemQueryParams,
+    forumQueryParams,
     searchEngines,
   };
 })();

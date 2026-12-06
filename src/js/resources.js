@@ -2,8 +2,13 @@
 globalThis.SafeGuard ||= {};
 SafeGuard.resources = (() => {
   "use strict";
-  const { sharedResourceHosts, subdomainHostingHosts, searchEngines } =
-    SafeGuard.config;
+  const {
+    sharedResourceHosts,
+    subdomainHostingHosts,
+    itemQueryParams,
+    forumQueryParams,
+    searchEngines,
+  } = SafeGuard.config;
   function normalizeUrl(url) {
     if (!url) {
       console.warn("Received null or undefined URL.");
@@ -168,6 +173,17 @@ SafeGuard.resources = (() => {
       : currentPath === listedPath || currentPath.startsWith(`${listedPath}/`);
     if (!pathMatches) return false;
 
+    const identifyingParam = (
+      itemQueryParams.get(listedHost) ||
+      forumQueryParams.get(listedPath.split("/").pop())
+    )?.find((key) => listed.searchParams.has(key));
+    if (
+      identifyingParam &&
+      current.searchParams.get(identifyingParam) !==
+        listed.searchParams.get(identifyingParam)
+    ) {
+      return false;
+    }
     const queryIdentifiesResource = ["youtube.com", "archive.org"].includes(
       listedHost,
     );
