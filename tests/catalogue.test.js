@@ -463,3 +463,69 @@ test("new listings expire after the window and bulk list changes are ignored", a
   assert.deepEqual(plain(storage.data.newListings), {});
   assert.deepEqual(plain(storage.data.newDomainList), {});
 });
+test("warm restart reuses compact lists without rewriting them", async () => {
+  const { storage, context } = await setup();
+  storage.writes.length = 0;
+  const catalogue = context.SafeGuard.createCatalogue({ storage });
+  await catalogue.initialize();
+  assert.equal(
+    catalogue.getSiteStatus("https://unsafe.example").status,
+    "unsafe",
+  );
+  assert.ok(
+    !storage.writes.some((x) => x.safeDomainList || x.unsafeDomainList),
+  );
+});
+test("safety changes are visible before optional wiki dates arrive", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  let release, started;
+  const pending = new Promise((resolve) => {
+    release = resolve;
+  });
+  const waiting = new Promise((resolve) => {
+    started = resolve;
+  });
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: (url) => {
+      if (!url.startsWith("https://fmhy.net/")) return remote.fetch(url);
+      started();
+      return pending;
+    },
+  });
+  await catalogue.initialize();
+  const done = catalogue.refresh();
+  await waiting;
+  const status = catalogue.getSiteStatus("https://new-unsafe.example").status;
+  release({ ok: false });
+  await done;
+  assert.equal(status, "unsafe");
+});
+test("unchanged refresh skips catalogue writes but still picks up changed reasons", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  let changed = false;
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: (url) =>
+      changed && url === context.SafeGuard.config.unsafeReasonsURL
+        ? { ok: true, text: async () => '{"new-unsafe.example":"Updated"}' }
+        : remote.fetch(url),
+  });
+  await catalogue.initialize();
+  await catalogue.refresh();
+  storage.writes.length = 0;
+  await catalogue.refresh();
+  assert.ok(storage.writes.some((write) => write.lastUpdated));
+  assert.ok(
+    !storage.writes.some(
+      (write) => write.safeSiteList || write.fmhyResourceMap,
+    ),
+  );
+  changed = true;
+  await catalogue.refresh();
+  assert.equal(storage.data.unsafeReasons["new-unsafe.example"], "Updated");
+});

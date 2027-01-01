@@ -216,26 +216,34 @@ SafeGuard.resources = (() => {
 
       const parsedUrl = new URL(normalizedUrl);
       const hostname = parsedUrl.hostname.replace(/^www\./, "").toLowerCase();
-      const firstPathSegment =
-        parsedUrl.pathname.split("/").filter(Boolean)[0]?.toLowerCase() || "";
-      const resources = index.get(hostname) || {
-        all: [],
-        roots: [],
-        byFirstPathSegment: new Map(),
-      };
-
-      resources.all.push(normalizedUrl);
-      if (!firstPathSegment) {
-        resources.roots.push(normalizedUrl);
-      } else {
-        const pathResources =
-          resources.byFirstPathSegment.get(firstPathSegment) || [];
-        pathResources.push(normalizedUrl);
-        resources.byFirstPathSegment.set(firstPathSegment, pathResources);
+      // Most hosts have just one listing. Only shared hosts with multiple
+      // resources need secondary path buckets.
+      const bucket = index.get(hostname);
+      if (!bucket) {
+        index.set(hostname, [normalizedUrl]);
+        continue;
       }
-      index.set(hostname, resources);
+      if (Array.isArray(bucket)) {
+        if (!isSharedResourceHost(hostname)) {
+          bucket.push(normalizedUrl);
+          continue;
+        }
+        const paths = { roots: [], byFirstPathSegment: new Map() };
+        index.set(hostname, paths);
+        addPath(paths, bucket[0], new URL(bucket[0]));
+      }
+      addPath(index.get(hostname), normalizedUrl, parsedUrl);
     }
-
+    function addPath(paths, url, parsed) {
+      const segment = parsed.pathname.split("/").find(Boolean)?.toLowerCase();
+      if (!segment) {
+        paths.roots.push(url);
+        return;
+      }
+      const entries = paths.byFirstPathSegment.get(segment) || [];
+      entries.push(url);
+      paths.byFirstPathSegment.set(segment, entries);
+    }
     return index;
   }
 
@@ -267,15 +275,13 @@ SafeGuard.resources = (() => {
       let resources;
       if (Array.isArray(indexedResources)) {
         resources = indexedResources;
-      } else if (isSharedResourceHost(candidateHost)) {
+      } else {
         const pathResources = firstPathSegment
           ? indexedResources.byFirstPathSegment.get(firstPathSegment) || []
           : [];
         resources = firstPathSegment
           ? pathResources.concat(indexedResources.roots)
           : indexedResources.roots;
-      } else {
-        resources = indexedResources.all;
       }
 
       const match = resources.find((listedUrl) =>

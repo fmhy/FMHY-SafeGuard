@@ -296,3 +296,12 @@ test("NEW pills never decorate unsafe results", async (t) => {
   assert.equal(env.document.querySelector(".fmhy-new-badge"), null);
   assert.ok(env.document.querySelector(".fmhy-unsafe-badge"));
 });
+test("badge repair does not reload the catalogue", async (t) => {
+  const env = await searchPage("www.google.com");
+  t.after(() => env.window.close());
+  const count = env.browser.storage.reads.length;
+  env.document.querySelector(".fmhy-unsafe-badge").remove();
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  assert.ok(env.document.querySelector(".fmhy-unsafe-badge"));
+  assert.equal(env.browser.storage.reads.length, count);
+});

@@ -55,6 +55,8 @@
     return searchEngines.some((searchDomain) => domain.includes(searchDomain));
   }
 
+  if (!isSupportedSite(normalizeDomain(window.location.hostname))) return;
+
   // Load user settings from storage
   async function loadSettings() {
     settings = await SafeGuard.settings.read(browserAPI.storage.local);
@@ -228,7 +230,7 @@
       if (needsReprocess) {
         // Use setTimeout to avoid too frequent reprocessing
         clearTimeout(reprocessTimer);
-        reprocessTimer = setTimeout(refreshPage, 100);
+        reprocessTimer = setTimeout(redraw, 100);
       }
     });
 
@@ -387,6 +389,19 @@
       refreshPage();
   });
 
+  function redraw() {
+    pageObserver?.disconnect();
+    if (reprocessTimer) clearTimeout(reprocessTimer);
+    renderer.clearAll();
+    processedLinks = new WeakMap();
+    processedDomains.clear();
+    newBadgeDomains.clear();
+    highlightCountTrusted.clear();
+    highlightCountUntrusted.clear();
+    processPage();
+    setupObserver();
+  }
+
   let refreshing = false;
   let refreshRequested = false;
   async function refreshPage() {
@@ -399,16 +414,7 @@
         await loadSettings();
         await loadDomainLists();
       } while (refreshRequested);
-      pageObserver?.disconnect();
-      if (reprocessTimer) clearTimeout(reprocessTimer);
-      renderer.clearAll();
-      processedLinks = new WeakMap();
-      processedDomains.clear();
-      newBadgeDomains.clear();
-      highlightCountTrusted.clear();
-      highlightCountUntrusted.clear();
-      processPage();
-      setupObserver();
+      redraw();
     } catch (error) {
       console.error("[FMHY SafeGuard] Error refreshing highlights:", error);
     } finally {

@@ -114,7 +114,8 @@ SafeGuard.createCatalogue = ({
         now,
       ),
       newDomainList: trackAdditions(
-        resources.extractUniqueHostnamesFromUrls(previousSafe),
+        previous.safeDomainList ??
+          resources.extractUniqueHostnamesFromUrls(previousSafe),
         next.safeDomainList,
         previous.newDomainList,
         now,
@@ -191,12 +192,14 @@ SafeGuard.createCatalogue = ({
 
   // Only request public guide pages, never the user's active URL. The wiki
   // can date existing matches but cannot add a link to the trusted list.
-  async function applyWikiDates(next) {
-    const previous = new Set(snapshot.safeSiteList || []);
+  async function applyWikiDates(next, prior) {
+    const previous = prior.wikiDatesChecked
+      ? new Set(prior.safeSiteList || [])
+      : null;
     const pages = new Set();
     for (const url of next.safeSiteList) {
       if (
-        snapshot.wikiDatesChecked &&
+        previous &&
         previous.has(url) &&
         typeof next.newListings[url] !== "number"
       )
@@ -256,33 +259,107 @@ SafeGuard.createCatalogue = ({
     next.wikiDatesChecked = !failed;
   }
 
-  function refresh() {
+  // Compare canonical values, including order: first-match precedence matters.
+  function unchanged(previous, value) {
+    if (previous === value) return true;
+    if (Array.isArray(value))
+      return (
+        Array.isArray(previous) &&
+        previous.length === value.length &&
+        value.every((item, i) => item === previous[i])
+      );
+    if (
+      !previous ||
+      !value ||
+      typeof value !== "object" ||
+      typeof previous !== "object"
+    )
+      return false;
+    const keys = Object.keys(value);
+    return (
+      keys.length === Object.keys(previous).length &&
+      keys.every(
+        (key) => Object.hasOwn(previous, key) && value[key] === previous[key],
+      )
+    );
+  }
+
+  let datesReady;
+  function refresh({ waitForDates = true } = {}) {
     // Concurrent popup, startup and alarm requests share one complete refresh.
     if (!refreshPromise) {
       refreshPromise = (async () => {
+        await datesReady;
+        const prior = snapshot;
         const downloaded = await download();
         const next = {
           ...downloaded,
           ...trackNewListings(snapshot, downloaded),
         };
-        await applyWikiDates(next);
-        const nextIndexes = compile(next);
-        await storage.set(next);
+        next.wikiDatesChecked = false;
+        const changes = Object.fromEntries(
+          Object.entries(next).filter(
+            ([key, value]) =>
+              prior.resourceIdentityVersion !==
+                config.resourceIdentityVersion ||
+              key === "lastUpdated" ||
+              !unchanged(prior[key], value),
+          ),
+        );
+        const rebuild = [
+          "safeSiteList",
+          "starredSites",
+          "unsafeSites",
+          "potentiallyUnsafeSites",
+          "fmhySites",
+        ].some((key) => key in changes);
+        const nextIndexes = rebuild ? compile(next) : indexes;
+        await storage.set(changes);
         snapshot = next;
         indexes = nextIndexes;
         noteCache.clear();
-        await onUpdated();
+        if (rebuild || changes.unsafeReasons || changes.fmhyResourceMap) {
+          await onUpdated();
+        }
+        // Publish protection first. A previous enrichment must settle before
+        // the next download so it cannot overwrite a newer catalogue.
+        datesReady = enrichDates(next, prior).catch((error) =>
+          console.warn("Wiki dates unavailable", error),
+        );
       })().finally(() => {
         refreshPromise = null;
       });
     }
-    return refreshPromise;
+    return waitForDates
+      ? refreshPromise.then(() => datesReady)
+      : refreshPromise;
   }
 
+  async function enrichDates(next, prior) {
+    const enriched = {
+      ...next,
+      newListings: { ...next.newListings },
+      newDomainList: { ...next.newDomainList },
+    };
+    await applyWikiDates(enriched, prior);
+    const changes = {};
+    for (const key of newListingKeys) {
+      if (!unchanged(next[key], enriched[key])) changes[key] = enriched[key];
+    }
+    if (Object.keys(changes).length) {
+      await storage.set(changes);
+      Object.assign(next, changes);
+    }
+  }
   async function initialize() {
     await SafeGuard.settings.initialize(storage);
     await loadOverrides();
-    const stored = await storage.get([...cacheKeys, ...newListingKeys]);
+    const stored = await storage.get([
+      ...cacheKeys,
+      ...newListingKeys,
+      "safeDomainList",
+      "unsafeDomainList",
+    ]);
     const currentIdentity =
       stored.resourceIdentityVersion === config.resourceIdentityVersion;
     apply(
@@ -298,14 +375,19 @@ SafeGuard.createCatalogue = ({
           },
     );
     // Older versions did not persist the compact indexes used by content scripts.
-    await storage.set({
-      unsafeDomainList: resources.extractUniqueHostnamesFromUrls(
-        snapshot.unsafeSites || [],
-      ),
-      safeDomainList: resources.extractUniqueHostnamesFromUrls(
+    const repair = {};
+    if (!currentIdentity || !Array.isArray(stored.safeDomainList))
+      repair.safeDomainList = resources.extractUniqueHostnamesFromUrls(
         snapshot.safeSiteList || [],
-      ),
-    });
+      );
+    if (!Array.isArray(stored.unsafeDomainList))
+      repair.unsafeDomainList = resources.extractUniqueHostnamesFromUrls(
+        snapshot.unsafeSites || [],
+      );
+    if (Object.keys(repair).length) {
+      await storage.set(repair);
+      Object.assign(snapshot, repair);
+    }
     const missingLists = cacheKeys.some((key) => stored[key] === undefined);
     const legacyAnchors = Object.values(stored.fmhyResourceMap || {}).some(
       (url) => url.includes("#-"),
@@ -317,7 +399,7 @@ SafeGuard.createCatalogue = ({
       (await SafeGuard.settings.shouldUpdate(storage))
     ) {
       try {
-        await refresh();
+        await refresh({ waitForDates: false });
       } catch (error) {
         // Keep the last usable snapshot when starting offline.
         console.error(

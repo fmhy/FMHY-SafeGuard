@@ -186,7 +186,7 @@ if (typeof importScripts === "function") {
       return { status: "Settings updated successfully" };
     },
     forceUpdate: async () => {
-      await catalogue.refresh();
+      await catalogue.refresh({ waitForDates: false });
       return { status: "updated" };
     },
     refreshAllTabs: async () => {
@@ -250,7 +250,7 @@ if (typeof importScripts === "function") {
     ready
       .then(async () => {
         if (await SafeGuard.settings.shouldUpdate(storage))
-          await catalogue.refresh();
+          await catalogue.refresh({ waitForDates: false });
       })
       .catch(reportError);
   });
