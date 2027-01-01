@@ -55,7 +55,7 @@
 - **Guide details**: Follow **Listed in** to the relevant FMHY section. Where available, see streaming features and copy public passwords or invite codes. SafeGuard does not fill them into forms.
 - **Recent changes**: A NEW badge lasts seven days. When FMHY supplies a date, hover over or focus the badge to see it. Otherwise SafeGuard can use when it first observed the addition. Recent removals are based on local updates, not an official removal date.
 - **Search highlighting**: Customize link colors and warning banners. Check the toolbar and popup for potentially unsafe listings. The optional warning page interrupts navigation to unsafe sites.
-- **FMHY notes**: Open the popup to read a linked note. Turn notes off to skip those requests.
+- **FMHY notes**: Available notes appear automatically, even offline. SafeGuard reads the [FMHY notes](https://github.com/fmhy/edit/tree/main/docs/.vitepress/notes) included with your installed version.
 - **Multi-Language Support**: Available in 7 languages: English, Spanish, Russian, German, Portuguese, French, and Japanese.
 - **Theme Options**: Beautiful dark, light, and AMOLED themes with system preference detection.
 

@@ -266,6 +266,32 @@ function remoteData(context, failedUrl) {
   return { calls, fetch };
 }
 
+test("1.4.7 upgrades populate missing guide metadata before the weekly refresh", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(
+    cachedData({
+      updateFrequency: "weekly",
+      userTrustedDomains: ["good.example"],
+      starredSiteCount: 2,
+      superstarCount: 0,
+    }),
+  );
+  const remote = remoteData(context);
+  const start = () =>
+    context.SafeGuard.createCatalogue({
+      storage,
+      fetch: remote.fetch,
+    }).initialize();
+  await start();
+  assert.ok(storage.data.guideMetadata);
+  assert.deepEqual(storage.data.userTrustedDomains, ["good.example"]);
+  assert.equal(storage.data.updateFrequency, "weekly");
+  const requests = remote.calls.length;
+  assert.ok(requests > 0);
+  await start();
+  assert.equal(remote.calls.length, requests);
+});
+
 test("refresh downloads each source once and atomically replaces lists, counts and indexes", async () => {
   const context = loadModules();
   const storage = memoryStorage(cachedData());
@@ -353,20 +379,28 @@ test("a failed storage write cannot publish an in-memory snapshot", async () => 
   );
 });
 
-test("note requests share in-flight work and failed requests can retry", async () => {
-  let requests = 0;
-  const { catalogue } = await setup({}, async () => {
-    requests++;
-    if (requests === 1) throw new Error("Offline");
-    return { ok: true, text: async () => "A note" };
+test("offline notes use one local bundle, never the network", async () => {
+  const ctx = loadModules();
+  let reads = 0;
+  const catalogue = ctx.SafeGuard.createCatalogue({
+    storage: memoryStorage(cachedData()),
+    fetch: async () => {
+      throw Error("Unexpected remote fetch");
+    },
+    loadNotes: async () => {
+      reads++;
+      return require("../src/res/fmhy-notes.json").notes;
+    },
   });
-  await assert.rejects(catalogue.getNoteForSite("https://1337x.to"), /Offline/);
-  const notes = await Promise.all([
-    catalogue.getNoteForSite("https://1337x.to"),
-    catalogue.getNoteForSite("https://1337x.st"),
-  ]);
-  assert.equal(requests, 2);
-  assert.equal(notes[0].note, "A note");
+  await catalogue.initialize();
+  assert.equal(reads, 0);
+  const notes = await Promise.all(
+    ["1337x.to", "1337x.st"].map((host) =>
+      catalogue.getNoteForSite("https://" + host),
+    ),
+  );
+  assert.equal(reads, 1);
+  assert.ok(notes.every((item) => item.note));
   assert.equal(notes[1].slug, "1337x-ranks");
 });
 
@@ -593,12 +627,11 @@ test("guide metadata follows the primary resource, persists, updates, and fetche
   const make = () =>
     ctx.SafeGuard.createCatalogue({
       storage,
+      loadNotes: async () => {
+        notes++;
+        return { "demo-note": "A note" };
+      },
       fetch: async (url) => {
-        if (url.startsWith(ctx.SafeGuard.config.notesBaseURL)) {
-          assert.equal(url, ctx.SafeGuard.config.notesBaseURL + "demo-note.md");
-          notes++;
-          return { ok: true, text: async () => "A note" };
-        }
         if (ctx.SafeGuard.config.safeListURLs.includes(url))
           return { ok: true, text: async () => guide };
         return remote.fetch(url);

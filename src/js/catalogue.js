@@ -3,6 +3,7 @@ globalThis.SafeGuard ||= {};
 SafeGuard.createCatalogue = ({
   storage,
   fetch: fetchRemote,
+  loadNotes,
   onUpdated = () => {},
 }) => {
   const config = SafeGuard.config;
@@ -28,7 +29,7 @@ SafeGuard.createCatalogue = ({
   const fallbackSafe = resources.buildResourceIndex(
     SafeGuard.curatedResources.base64DecodedLinks,
   );
-  const noteCache = new Map();
+  let bundledNotes;
   let snapshot = {};
   let indexes;
   let trusted = new Set();
@@ -438,7 +439,6 @@ SafeGuard.createCatalogue = ({
         await storage.set(changes);
         snapshot = next;
         indexes = nextIndexes;
-        noteCache.clear();
         if (
           rebuild ||
           changes.unsafeReasons ||
@@ -492,6 +492,7 @@ SafeGuard.createCatalogue = ({
     const stored = await storage.get([
       ...cacheKeys,
       ...newListingKeys,
+      "starredSiteCount",
       "superstarCount",
       "guideTag",
       "guideMetadata",
@@ -540,6 +541,8 @@ SafeGuard.createCatalogue = ({
     if (
       !currentIdentity ||
       missingLists ||
+      // 1.4.7 used the same resource identity but lacked guide annotations.
+      (stored.starredSiteCount > 0 && !stored.guideMetadata) ||
       legacyAnchors ||
       (await SafeGuard.settings.shouldUpdate(storage))
     ) {
@@ -686,31 +689,31 @@ SafeGuard.createCatalogue = ({
     }
   }
 
+  function noteSlug(domain, linked) {
+    return linked && /^[a-z0-9_-]+$/i.test(linked)
+      ? linked
+      : metadata.getNoteSlugForDomain(domain);
+  }
+
   async function getNoteForSite(url) {
     let slug;
     try {
       const parsed = new URL(url);
-      const linked = /^https?:$/.test(parsed.protocol)
-        ? guideDetails(url).note
-        : null;
-      slug =
-        linked && /^[a-z0-9_-]+$/i.test(linked)
-          ? linked
-          : metadata.getNoteSlugForDomain(parsed.hostname);
+      if (!/^https?:$/.test(parsed.protocol)) return { note: null };
+      const allowed = ["safe", "starred"].includes(classify(url).status);
+      slug = noteSlug(parsed.hostname, allowed ? guideDetails(url).note : null);
     } catch {
       return { note: null };
     }
     if (!slug) return { note: null };
-    if (!noteCache.has(slug)) {
-      const pending = fetchText(`${config.notesBaseURL}${slug}.md`).catch(
-        (error) => {
-          noteCache.delete(slug);
-          throw error;
-        },
-      );
-      noteCache.set(slug, pending);
-    }
-    return { note: await noteCache.get(slug), slug };
+    bundledNotes ??= loadNotes().catch((error) => {
+      bundledNotes = undefined;
+      throw error;
+    });
+    const notes = await bundledNotes;
+    return Object.hasOwn(notes, slug) && typeof notes[slug] === "string"
+      ? { note: notes[slug], slug }
+      : { note: null };
   }
 
   return { initialize, refresh, loadOverrides, getSiteStatus, getNoteForSite };

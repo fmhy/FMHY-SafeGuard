@@ -25,6 +25,13 @@ if (typeof importScripts === "function") {
   const catalogue = SafeGuard.createCatalogue({
     storage,
     fetch,
+    loadNotes: async () => {
+      const response = await fetch(
+        browserAPI.runtime.getURL("res/fmhy-notes.json"),
+      );
+      if (!response.ok) throw new Error("Could not read bundled notes");
+      return (await response.json()).notes;
+    },
     onUpdated: notifyUpdated,
   });
   const ready = initialize();

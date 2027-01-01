@@ -36,8 +36,6 @@ SafeGuard.config = (() => {
     "https://raw.githubusercontent.com/fmhy/FMHY-SafeGuard/refs/heads/main/fmhy-filterlist.txt";
   const unsafeReasonsURL =
     "https://raw.githubusercontent.com/fmhy/FMHYFilterlist/refs/heads/main/filterlists-reasons.json";
-  const notesBaseURL =
-    "https://raw.githubusercontent.com/fmhy/edit/main/docs/.vitepress/notes/";
   const resourceIdentityVersion = 2;
   // fmhy.net shows its NEW pill for entries added in the last 7 days.
   const newListingDays = 7;
@@ -141,7 +139,6 @@ SafeGuard.config = (() => {
     safeListURLs,
     fmhyFilterListURL,
     unsafeReasonsURL,
-    notesBaseURL,
     resourceIdentityVersion,
     newListingDays,
     subdomainHostingHosts,

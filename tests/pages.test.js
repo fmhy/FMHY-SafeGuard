@@ -28,8 +28,9 @@ async function page(name, browser = createBrowser(), query = "") {
 
 test("popup renders canonical site details and sanitized notes, and opens the matching guide", async (t) => {
   const browser = createBrowser();
+  let noteRequests = 0;
   browser.api.runtime.sendMessage = async (message) =>
-    message.action === "getNoteForSite"
+    message.action === "getNoteForSite" && ++noteRequests
       ? {
           note: '**Note** [unsafe](javascript:alert(1)) <img src="https://example.com/image.png" onerror="alert(1)">',
           slug: "note",
@@ -46,6 +47,9 @@ test("popup renders canonical site details and sanitized notes, and opens the ma
     env.document.getElementById("status-message").textContent,
     /safe.example\/docs/,
   );
+  assert.equal(env.document.getElementById("load-note"), null);
+  assert.equal(noteRequests, 1);
+  assert.match(env.document.getElementById("note-content").textContent, /Note/);
   assert.equal(env.document.querySelector("#note-content [onerror]"), null);
   assert.equal(
     env.document.querySelector('#note-content a[href^="javascript:"]'),
