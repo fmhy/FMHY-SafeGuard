@@ -439,3 +439,84 @@ test("NEW tooltip uses popup theme and opens below the badge away from the verdi
     assert.ok(!tip.isConnected);
   }
 });
+test("popup appearance defaults on and persists individual choices", async (t) => {
+  const browser = createBrowser(memoryStorage({ showNewBadges: false }));
+  const env = await page("settings-page", browser);
+  t.after(() => env.window.close());
+  const keys =
+    "showCategories showFeatureTags showNotes showPasswords showInviteCodes showRecentRemovals".split(
+      " ",
+    );
+  for (const key of keys) {
+    const toggle = env.document.getElementById(key + "Toggle");
+    assert.ok(toggle?.checked, key);
+    toggle.checked = false;
+  }
+  env.document.getElementById("saveSettings").click();
+  await settle();
+  for (const key of keys) assert.equal(browser.storage.data[key], false);
+  assert.equal(browser.storage.data.showNewBadges, false);
+});
+test("popup preferences hide optional details without losing links, stars or warnings", async (t) => {
+  const settings = {
+    showCategories: false,
+    showNotes: false,
+    showPasswords: false,
+    showRecentRemovals: false,
+  };
+  async function popup(status, extra = {}) {
+    const browser = createBrowser(memoryStorage({ ...settings, ...extra }));
+    const requests = [];
+    browser.api.runtime.sendMessage = async ({ action }) => {
+      requests.push(action);
+      return {
+        status,
+        glowingStar: true,
+        guideLabel: "Video › Tools",
+        guideTags: ["4K"],
+        fmhyUrl: "https://fmhy.net/video",
+        password: "example",
+        inviteCode: "example-code",
+        recentlyRemoved: true,
+        reason: "Reported malware",
+      };
+    };
+    const env = await page("index", browser);
+    t.after(() => env.window.close());
+    assert.ok(!requests.includes("getNoteForSite"));
+    return env.document;
+  }
+  const doc = await popup("starred");
+  assert.ok(doc.querySelector("#listed-in").hidden);
+  assert.match(
+    doc.querySelector("#fmhy-resource-link").textContent,
+    /View on FMHY/,
+  );
+  assert.match(doc.querySelector("#status-message").textContent, /Superstar/);
+  assert.equal(doc.querySelector("#guide-tags").textContent.trim(), "4K");
+  assert.equal(doc.querySelector("#password-text").textContent.trim(), "");
+  assert.equal(
+    doc.querySelector("#invite-code-text").textContent,
+    "example-code",
+  );
+  const minimal = await popup("starred", {
+    showFeatureTags: false,
+    showInviteCodes: false,
+  });
+  assert.equal(minimal.querySelector("#guide-tags").textContent.trim(), "");
+  assert.equal(
+    minimal.querySelector("#invite-code-text").textContent.trim(),
+    "",
+  );
+  const removed = await popup("no_data");
+  assert.ok(removed.querySelector("#removed-link").hidden);
+  assert.doesNotMatch(
+    removed.querySelector("#status-message").textContent,
+    /recently removed/,
+  );
+  const warning = await popup("unsafe");
+  assert.match(
+    warning.querySelector("#reason-content").textContent,
+    /Reported malware/,
+  );
+});

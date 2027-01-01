@@ -159,18 +159,6 @@
 
         <div class="settings-grid" style="margin-top: 15px;">
           <div>
-            <p class="section-description" style="margin: 0;" data-i18n="showNewBadges">
-              Show NEW badges on sites added to FMHY in the last 7 days
-            </p>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="showNewBadgesToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-grid" style="margin-top: 15px;">
-          <div>
             <p class="section-description" style="margin: 0;" data-i18n="safeLinkColor">
               Safe link color
             </p>
@@ -189,6 +177,59 @@
             style="width: 50px; height: 30px; border: none; border-radius: 4px;">
         </div>
       </div>
+
+      <section class="settings-section" id="popup-appearance" aria-labelledby="popup-title">
+        <h2 class="section-title" id="popup-title" data-i18n="popupAppearance">Popup Appearance</h2>
+        <div class="settings-grid">
+          <label class="section-description" for="showNewBadgesToggle" data-i18n="showNewBadges">Show NEW badges on sites added to FMHY in the last 7 days</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showNewBadgesToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-grid">
+          <label class="section-description" for="showCategoriesToggle" data-i18n="showCategories">“Listed in” categories</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showCategoriesToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-grid">
+          <label class="section-description" for="showFeatureTagsToggle" data-i18n="showFeatureTags">Feature tags</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showFeatureTagsToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-grid">
+          <label class="section-description" for="showNotesToggle" data-i18n="showNotes">FMHY notes</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showNotesToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-grid">
+          <label class="section-description" for="showPasswordsToggle" data-i18n="showPasswords">Archive passwords</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showPasswordsToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-grid">
+          <label class="section-description" for="showInviteCodesToggle" data-i18n="showInviteCodes">Invite codes</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showInviteCodesToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="settings-grid">
+          <label class="section-description" for="showRecentRemovalsToggle" data-i18n="showRecentRemovals">Recently removed notices</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="showRecentRemovalsToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </section>
 
       <!-- Auto-Update Settings -->
       <div class="settings-section">

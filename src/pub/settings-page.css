@@ -532,3 +532,18 @@ select:focus {
     flex-direction: column;
   }
 }
+#popup-appearance .settings-grid {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+#popup-appearance .section-description {
+  margin: 0;
+  cursor: pointer;
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+}

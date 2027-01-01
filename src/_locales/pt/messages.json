@@ -1,4 +1,25 @@
 {
+  "popupAppearance": {
+    "message": "Aparência da janela pop-up"
+  },
+  "showCategories": {
+    "message": "Categorias do FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Etiquetas de recursos"
+  },
+  "showNotes": {
+    "message": "Notas do FMHY"
+  },
+  "showPasswords": {
+    "message": "Senhas de arquivos compactados"
+  },
+  "showInviteCodes": {
+    "message": "Códigos de convite"
+  },
+  "showRecentRemovals": {
+    "message": "Avisos de sites removidos recentemente"
+  },
   "unlistedIcon": {
     "message": "Não listado no FMHY"
   },

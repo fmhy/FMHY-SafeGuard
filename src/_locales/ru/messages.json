@@ -1,4 +1,25 @@
 {
+  "popupAppearance": {
+    "message": "Вид всплывающего окна"
+  },
+  "showCategories": {
+    "message": "Разделы FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Метки возможностей"
+  },
+  "showNotes": {
+    "message": "Примечания FMHY"
+  },
+  "showPasswords": {
+    "message": "Пароли к архивам"
+  },
+  "showInviteCodes": {
+    "message": "Коды приглашения"
+  },
+  "showRecentRemovals": {
+    "message": "Уведомления о недавно удалённых сайтах"
+  },
   "unlistedIcon": {
     "message": "Нет в списке FMHY"
   },

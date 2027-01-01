@@ -84,9 +84,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Apply theme
-  const { theme, showNewBadges } = await SafeGuard.settings.read(
-    browserAPI.storage.local,
-  );
+  const preferences = await SafeGuard.settings.read(browserAPI.storage.local);
+  const { theme, showNewBadges } = preferences;
   SafeGuard.settings.applyTheme(theme);
 
   // Wait for i18n to be ready
@@ -95,7 +94,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // Render each result as soon as it arrives, independently of the other.
-  await Promise.all([checkSiteStatus(), fetchNoteForSite()]);
+  await Promise.all([
+    checkSiteStatus(),
+    preferences.showNotes && fetchNoteForSite(),
+  ]);
 
   async function checkSiteStatus() {
     try {
@@ -193,7 +195,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
 
     const listed = status === "safe" || status === "starred";
-    if (listed && Array.isArray(guideTags)) {
+    if (listed && preferences.showFeatureTags && Array.isArray(guideTags)) {
       const tags = document.getElementById("guide-tags");
       const tagKeys = new Map([
         ["Dual Audio", "tagDualAudio"],
@@ -211,7 +213,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (fmhyUrl && listed) {
-      if (typeof guideLabel === "string" && guideLabel.trim()) {
+      if (
+        preferences.showCategories &&
+        typeof guideLabel === "string" &&
+        guideLabel.trim()
+      ) {
         document.getElementById("listed-in").hidden = false;
         fmhyResourceLink.textContent = guideLabel;
       }
@@ -232,8 +238,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       reasonContainer.classList.remove("visible");
     }
 
-    showCopyableValue("password", password);
-    showCopyableValue("invite-code", inviteCode);
+    if (preferences.showPasswords) showCopyableValue("password", password);
+    if (preferences.showInviteCodes)
+      showCopyableValue("invite-code", inviteCode);
 
     // Use i18n for status messages if available
     const getMessage = window.i18n
@@ -287,7 +294,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         break;
       case "no_data":
-        if (recentlyRemoved) {
+        if (preferences.showRecentRemovals && recentlyRemoved) {
           message = getMessage("statusRecentlyRemoved", displayUrl);
           document.getElementById("removed-link").hidden = false;
           break;

@@ -1,4 +1,25 @@
 {
+  "popupAppearance": {
+    "message": "ポップアップの表示設定"
+  },
+  "showCategories": {
+    "message": "掲載先のカテゴリ"
+  },
+  "showFeatureTags": {
+    "message": "機能タグ"
+  },
+  "showNotes": {
+    "message": "FMHY のメモ"
+  },
+  "showPasswords": {
+    "message": "圧縮ファイルのパスワード"
+  },
+  "showInviteCodes": {
+    "message": "招待コード"
+  },
+  "showRecentRemovals": {
+    "message": "最近削除されたサイトのお知らせ"
+  },
   "unlistedIcon": {
     "message": "FMHY に未掲載"
   },

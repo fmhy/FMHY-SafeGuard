@@ -1,4 +1,25 @@
 {
+  "popupAppearance": {
+    "message": "Apparence de la fenêtre contextuelle"
+  },
+  "showCategories": {
+    "message": "Rubriques FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Étiquettes de fonctionnalités"
+  },
+  "showNotes": {
+    "message": "Notes de FMHY"
+  },
+  "showPasswords": {
+    "message": "Mots de passe des archives"
+  },
+  "showInviteCodes": {
+    "message": "Codes d’invitation"
+  },
+  "showRecentRemovals": {
+    "message": "Avis de retrait récent"
+  },
   "unlistedIcon": {
     "message": "Non répertorié sur FMHY"
   },

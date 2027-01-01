@@ -1,4 +1,25 @@
 {
+  "popupAppearance": {
+    "message": "Darstellung des Pop-ups"
+  },
+  "showCategories": {
+    "message": "Kategorien unter „Gelistet unter“"
+  },
+  "showFeatureTags": {
+    "message": "Funktionsmerkmale"
+  },
+  "showNotes": {
+    "message": "FMHY-Notizen"
+  },
+  "showPasswords": {
+    "message": "Archivpasswörter"
+  },
+  "showInviteCodes": {
+    "message": "Einladungscodes"
+  },
+  "showRecentRemovals": {
+    "message": "Hinweise zu kürzlich entfernten Seiten"
+  },
   "unlistedIcon": {
     "message": "Nicht bei FMHY gelistet"
   },

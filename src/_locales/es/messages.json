@@ -1,4 +1,25 @@
 {
+  "popupAppearance": {
+    "message": "Aspecto de la ventana emergente"
+  },
+  "showCategories": {
+    "message": "Categorías de FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Etiquetas de funciones"
+  },
+  "showNotes": {
+    "message": "Notas de FMHY"
+  },
+  "showPasswords": {
+    "message": "Contraseñas de archivos comprimidos"
+  },
+  "showInviteCodes": {
+    "message": "Códigos de invitación"
+  },
+  "showRecentRemovals": {
+    "message": "Avisos de sitios eliminados recientemente"
+  },
   "unlistedIcon": {
     "message": "No figura en FMHY"
   },
