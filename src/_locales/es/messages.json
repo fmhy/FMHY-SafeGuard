@@ -1,4 +1,19 @@
 {
+  "recommendations": {
+    "message": "Recomendaciones y novedades"
+  },
+  "starredTotal": {
+    "message": "Sitios con estrella"
+  },
+  "superstarTotal": {
+    "message": "Superestrellas"
+  },
+  "recentTotal": {
+    "message": "Últimos 7 días"
+  },
+  "recommendationInfo": {
+    "message": "Las superestrellas se incluyen en los sitios con estrella. Las recomendaciones no cambian la calificación de seguridad."
+  },
   "popupAppearance": {
     "message": "Aspecto de la ventana emergente"
   },

@@ -294,6 +294,7 @@ SafeGuard.createCatalogue = ({
       fmhyFilterCount: fmhySites.length,
       safeSiteCount: safeSiteList.length,
       starredSiteCount: starredSites.length,
+      superstarCount: guides.superstarCount ?? countSuperstars(guides),
       lastUpdated: new Date().toISOString(),
     };
   }
@@ -475,12 +476,21 @@ SafeGuard.createCatalogue = ({
       Object.assign(next, changes);
     }
   }
+  function countSuperstars({ starredSites, guideMetadata }) {
+    if (!guideMetadata || !Array.isArray(starredSites)) return 0;
+    return starredSites.filter(
+      (url) =>
+        guideMetadata["glow:" + resources.normalizeResourceUrl(url)] === "1",
+    ).length;
+  }
+
   async function initialize() {
     await SafeGuard.settings.initialize(storage);
     await loadOverrides();
     const stored = await storage.get([
       ...cacheKeys,
       ...newListingKeys,
+      "superstarCount",
       "guideTag",
       "guideMetadata",
       "sectionUrls",
@@ -507,6 +517,8 @@ SafeGuard.createCatalogue = ({
     );
     // Older versions did not persist the compact indexes used by content scripts.
     const repair = {};
+    if (currentIdentity && stored.superstarCount === undefined)
+      repair.superstarCount = countSuperstars(stored);
     if (!currentIdentity || !Array.isArray(stored.safeDomainList))
       repair.safeDomainList = resources.extractUniqueHostnamesFromUrls(
         snapshot.safeSiteList || [],

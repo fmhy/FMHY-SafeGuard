@@ -545,3 +545,31 @@ test("guide navigation previews changes and saves personal domains", async (t) =
   ]);
   assert.equal(browser.storage.data.showPasswords, false);
 });
+test("overview formats counts and excludes expired and future additions", async (t) => {
+  const now = Date.now();
+  const browser = createBrowser(
+    memoryStorage({
+      language: "de",
+      safeSiteCount: 26911,
+      starredSiteCount: 1450,
+      superstarCount: 19,
+      newListings: {
+        one: now - 2000,
+        two: new Date(now).toISOString().slice(0, 10),
+        old: now - 8 * 86400000,
+        future: now + 86400000,
+      },
+    }),
+  );
+  const env = await page("settings-page", browser);
+  t.after(() => env.window.close());
+  const count = (id) => env.document.getElementById(id).textContent;
+  assert.equal(count("safeSiteCount"), "26.911");
+  assert.equal(count("starredSiteCount"), "1.450");
+  assert.equal(count("superstarCount"), "19");
+  assert.equal(count("recentCount"), "2");
+  browser.storage.data.newListings = { one: now };
+  await browser.api.storage.onChanged.emit({ newListings: {} }, "local");
+  await settle();
+  assert.equal(count("recentCount"), "1");
+});

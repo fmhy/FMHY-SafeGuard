@@ -1,4 +1,19 @@
 {
+  "recommendations": {
+    "message": "おすすめと新着情報"
+  },
+  "starredTotal": {
+    "message": "星付きサイト"
+  },
+  "superstarTotal": {
+    "message": "スーパースター"
+  },
+  "recentTotal": {
+    "message": "過去7日間の新着"
+  },
+  "recommendationInfo": {
+    "message": "星付きサイトの件数にはスーパースターも含まれます。おすすめの有無はサイトの安全性評価に影響しません。"
+  },
   "popupAppearance": {
     "message": "ポップアップの表示設定"
   },

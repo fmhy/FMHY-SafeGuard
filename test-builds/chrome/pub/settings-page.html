@@ -91,34 +91,71 @@
         <span hidden id="menuLabel" data-i18n="sectionMenu"></span>
         <section id="overview" hidden>
           <h1 data-i18n="overview"></h1>
-          <h2 data-i18n="filterlistStatistics"></h2>
-          <div class="row">
-            <span data-i18n="safeSites"></span>
-            <b class="count" id="safeSiteCount">…</b>
+          <div class="stathead">
+            <h2 data-i18n="filterlistStatistics"></h2>
+            <div class="when">
+              <span data-i18n="lastUpdated"></span>
+              <span id="lastUpdated"></span>
+            </div>
           </div>
-          <div class="row">
-            <span data-i18n="potentiallyUnsafeSites"></span>
-            <b class="count" id="potentiallyUnsafeFilterCount">…</b>
+          <div class="cards">
+            <div>
+              <span data-i18n="unsafeSites"></span>
+              <b id="unsafeFilterCount">…</b>
+            </div>
+            <div>
+              <span data-i18n="potentiallyUnsafeSites"></span>
+              <b id="potentiallyUnsafeFilterCount">…</b>
+            </div>
+            <div>
+              <span data-i18n="safeSites"></span>
+              <b id="safeSiteCount">…</b>
+            </div>
           </div>
-          <div class="row">
-            <span data-i18n="unsafeSites"></span>
-            <b class="count" id="unsafeFilterCount">…</b>
-          </div>
-          <h2 data-i18n="autoUpdateFilterlist"></h2>
-          <div class="row">
-            <span data-i18n="lastUpdated"></span>
-            <span id="lastUpdated"></span>
-          </div>
-          <div class="row">
-            <span data-i18n="nextCheck"></span>
-            <span id="updateStatus"></span>
-          </div>
-          <div class="row">
-            <button class="primary" id="updateNowBtn">
+          <div class="syncrow">
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l4 2" />
+              </svg>
+              <span data-i18n="nextCheck"></span>
+              <span id="updateStatus"></span>
+            </div>
+            <button id="updateNowBtn">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
+              </svg>
               <span data-i18n="updateNow"></span>
             </button>
-            <button data-target="general" data-i18n="general"></button>
           </div>
+          <h2 data-i18n="recommendations"></h2>
+          <div class="supp">
+            <div>
+              <img alt="" src="../res/icons/starred.png" />
+              <span>
+                <small data-i18n="starredTotal"></small>
+                <b id="starredSiteCount">…</b>
+              </span>
+            </div>
+            <div>
+              <img alt="" src="../res/icons/glowing.png" />
+              <span>
+                <small data-i18n="superstarTotal"></small>
+                <b id="superstarCount">…</b>
+              </span>
+            </div>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5" />
+              </svg>
+              <span>
+                <small data-i18n="recentTotal"></small>
+                <b id="recentCount">…</b>
+              </span>
+            </div>
+          </div>
+          <p class="fine" data-i18n="recommendationInfo"></p>
         </section>
         <section id="general" hidden>
           <h1 data-i18n="general"></h1>

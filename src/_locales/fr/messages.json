@@ -1,4 +1,19 @@
 {
+  "recommendations": {
+    "message": "Recommandations et nouveautés"
+  },
+  "starredTotal": {
+    "message": "Sites étoilés"
+  },
+  "superstarTotal": {
+    "message": "Superstars"
+  },
+  "recentTotal": {
+    "message": "Ajouts sur 7 jours"
+  },
+  "recommendationInfo": {
+    "message": "Les superstars comptent parmi les sites étoilés. Les recommandations ne modifient pas le niveau de sécurité."
+  },
   "popupAppearance": {
     "message": "Apparence de la fenêtre contextuelle"
   },

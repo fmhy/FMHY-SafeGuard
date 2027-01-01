@@ -1,4 +1,19 @@
 {
+  "recommendations": {
+    "message": "Рекомендации и новые сайты"
+  },
+  "starredTotal": {
+    "message": "Сайты со звездой"
+  },
+  "superstarTotal": {
+    "message": "Суперзвёзды"
+  },
+  "recentTotal": {
+    "message": "Новые за 7 дней"
+  },
+  "recommendationInfo": {
+    "message": "Суперзвёзды входят в число сайтов со звездой. Рекомендации не влияют на оценку безопасности."
+  },
   "popupAppearance": {
     "message": "Вид всплывающего окна"
   },

@@ -483,10 +483,7 @@ h2 {
   letter-spacing: -0.4px;
   margin: 30px 0 12px;
 }
-.count {
-  font-size: 19px;
-  font-variant-numeric: tabular-nums;
-}
+
 .bad {
   color: #fa8888;
 }
@@ -753,5 +750,202 @@ body[data-theme="amoled"] {
   }
   .line select {
     max-width: 100%;
+  }
+}
+.stathead,
+.syncrow,
+.syncrow button,
+.syncrow > div,
+.supp > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.stathead,
+.syncrow {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.stathead {
+  margin: 28px 0 20px;
+}
+.stathead h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.when {
+  background: var(--tint);
+  color: var(--blue);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+.cards,
+.supp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.cards div {
+  background: linear-gradient(160deg, #ffffff08, transparent), var(--chip);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  text-align: center;
+  padding: 25px 2px 20px;
+  box-shadow: 0 3px 9px #0001;
+}
+.cards span {
+  display: block;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.cards b {
+  display: block;
+  font-size: clamp(32px, 3.6vw, 46px);
+  font-weight: 740;
+  letter-spacing: -1.8px;
+  background: linear-gradient(115deg, #7dcdf6 23%, #b5acff 80%);
+  background-clip: text;
+  color: transparent;
+  margin-top: 4px;
+}
+body[data-theme="light"] .cards b {
+  background-image: linear-gradient(120deg, #2467a4, #7057ac);
+}
+.syncrow {
+  margin: 20px 0 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.syncrow button {
+  color: var(--ink);
+  border: 1px solid var(--border);
+  background: var(--chip);
+  font-weight: 580;
+}
+.syncrow button:hover,
+.cards div:hover {
+  border-color: var(--blue);
+}
+.syncrow svg {
+  width: 16px;
+  height: 16px;
+}
+.supp {
+  margin-top: 20px;
+}
+.supp img {
+  width: 23px;
+  height: 23px;
+}
+.supp div {
+  padding: 2px 12px;
+}
+.supp div + div {
+  border-left: 1px solid var(--border);
+  padding-left: 22px;
+}
+.supp b {
+  display: block;
+  font-size: 19px;
+}
+.supp small {
+  display: block;
+  font-size: 13px;
+}
+.supp svg {
+  color: var(--blue);
+  width: 23px;
+  height: 23px;
+}
+.fine {
+  margin-top: 24px;
+  font-size: 12px;
+}
+.updating svg {
+  animation: turn 0.85s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 810px) {
+  .cards,
+  .supp {
+    gap: 6px;
+  }
+  .cards span {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    min-height: 30px;
+    display: grid;
+    place-items: center;
+  }
+  .supp div,
+  .supp div + div {
+    padding: 3px;
+    flex-direction: column;
+    text-align: center;
+  }
+  .supp small {
+    font-size: 11px;
+  }
+  .cards b {
+    font-size: 26px;
+  }
+  .syncrow {
+    font-size: 12px;
+  }
+  .cards div {
+    padding: 16px 1px;
+  }
+  .stathead {
+    margin: 16px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .updating svg {
+    animation: none;
+  }
+}
+.syncrow > div {
+  flex-wrap: wrap;
+}
+.cards b,
+.supp b {
+  font-variant-numeric: tabular-nums;
+}
+.supp span {
+  min-width: 0;
+}
+.cards span {
+  padding: 0 4px;
+}
+.cards div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.supp img {
+  flex: none;
+}
+.cards b {
+  color: transparent;
+  -webkit-background-clip: text;
+}
+@media (forced-colors: active) {
+  .cards b {
+    color: CanvasText;
+  }
+}
+@media (max-width: 740px) {
+  .save {
+    position: static;
   }
 }

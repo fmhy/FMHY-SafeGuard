@@ -1,4 +1,19 @@
 {
+  "recommendations": {
+    "message": "Recommendations & recent additions"
+  },
+  "starredTotal": {
+    "message": "Starred sites"
+  },
+  "superstarTotal": {
+    "message": "Superstars"
+  },
+  "recentTotal": {
+    "message": "New in 7 days"
+  },
+  "recommendationInfo": {
+    "message": "Superstars are included in Starred sites. Recommendations don’t change a site’s safety rating."
+  },
   "popupAppearance": {
     "message": "Popup Appearance"
   },

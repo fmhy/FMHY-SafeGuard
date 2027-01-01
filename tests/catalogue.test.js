@@ -711,6 +711,8 @@ test("guide details survive a restart without decorating neighbouring resources"
   const result = cat.getSiteStatus("https://shine.example/other");
   assert.equal(result.status, "starred");
   assert.equal(result.glowingStar, true);
+  assert.equal(storage.data.superstarCount, 1);
+  assert.equal(storage.data.starredSiteCount, 1);
   assert.match(result.guideLabel, /Streaming Sites/);
   assert.match(result.fmhyUrl, /#streaming-sites$/);
   assert.ok(result.guideTags.includes("4K"));

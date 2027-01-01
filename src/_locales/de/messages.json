@@ -1,4 +1,19 @@
 {
+  "recommendations": {
+    "message": "Empfehlungen und Neuzugänge"
+  },
+  "starredTotal": {
+    "message": "Seiten mit Stern"
+  },
+  "superstarTotal": {
+    "message": "Superstars"
+  },
+  "recentTotal": {
+    "message": "Neu in 7 Tagen"
+  },
+  "recommendationInfo": {
+    "message": "Superstars zählen zu den Seiten mit Stern. Empfehlungen ändern die Sicherheitsbewertung nicht."
+  },
   "popupAppearance": {
     "message": "Darstellung des Pop-ups"
   },

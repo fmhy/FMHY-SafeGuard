@@ -236,28 +236,67 @@ document.addEventListener("DOMContentLoaded", async () => {
       updateStatus.textContent = tr("loadError");
     }
   }
-  async function loadFilterlistStats() {
-    const counts = [
-      "unsafeFilterCount",
-      "potentiallyUnsafeFilterCount",
-      "safeSiteCount",
-    ];
+  const countDefaults = {
+    unsafeFilterCount: 0,
+    potentiallyUnsafeFilterCount: 0,
+    safeSiteCount: 0,
+    starredSiteCount: 0,
+    superstarCount: 0,
+  };
+  function displayCount(id, count, animate) {
+    const node = element(id);
+    const value = count.toLocaleString(window.i18n.getCurrentLanguage());
+    if (node.textContent === value && !animate) return;
+    node.textContent = value;
+    if (
+      animate &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      node.animate?.(
+        [
+          { opacity: 0.35, transform: "translateY(4px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 350, easing: "ease-out" },
+      );
+    }
+  }
+  async function loadFilterlistStats(animate = false) {
     try {
       const stats = await browserAPI.storage.local.get({
-        unsafeFilterCount: 0,
-        potentiallyUnsafeFilterCount: 0,
-        safeSiteCount: 0,
+        ...countDefaults,
         lastUpdated: null,
+        newListings: {},
       });
-      for (const key of counts) element(key).textContent = stats[key];
+      for (const key of Object.keys(countDefaults))
+        displayCount(key, stats[key], animate);
+      const now = Date.now();
+      const recent = Object.values(stats.newListings).filter((date) =>
+        SafeGuard.settings.isNewListing(date, now),
+      ).length;
+      displayCount("recentCount", recent, animate);
       element("lastUpdated").textContent = formatDate(stats.lastUpdated);
       await updateNextUpdateStatus();
     } catch (error) {
       console.error("Error loading filter statistics:", error);
-      for (const key of [...counts, "lastUpdated"])
+      for (const key of [
+        ...Object.keys(countDefaults),
+        "recentCount",
+        "lastUpdated",
+      ])
         element(key).textContent = tr("loadError");
     }
   }
+  // Guide dates can arrive after the initial filterlist update.
+  browserAPI.storage.onChanged.addListener((changes, area) => {
+    if (
+      area === "local" &&
+      ("newListings" in changes ||
+        "lastUpdated" in changes ||
+        "superstarCount" in changes)
+    )
+      loadFilterlistStats();
+  });
 
   async function sendAction(action) {
     const response = await browserAPI.runtime.sendMessage({ action });
@@ -324,7 +363,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     label.textContent = message("updating", "Updating...");
     try {
       await sendAction("forceUpdate");
-      await loadFilterlistStats();
+      await loadFilterlistStats(true);
       showNotification(
         message("filterlistUpdated", "Filterlist updated successfully!"),
       );
@@ -356,7 +395,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("Error loading settings:", error);
     showNotification(tr("loadError"), true);
   }
-  const updateTimer = setInterval(updateNextUpdateStatus, 60000);
+  const updateTimer = setInterval(loadFilterlistStats, 60000);
   window.addEventListener("unload", () => {
     clearInterval(updateTimer);
     clearTimeout(notificationTimer);
