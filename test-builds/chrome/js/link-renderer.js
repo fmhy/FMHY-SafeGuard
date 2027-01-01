@@ -114,7 +114,13 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     const badge = document.createElement("span");
     badge.className = "fmhy-new-badge";
     badge.textContent = label;
-    SafeGuard.settings.attachBadgeTooltip(badge, day, title);
+    SafeGuard.settings.attachBadgeTooltip(
+      badge,
+      day,
+      title,
+      undefined,
+      getSettings().theme,
+    );
     const style = {
       display: "inline-block",
       margin: "0 0 0 6px",

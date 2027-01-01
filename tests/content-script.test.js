@@ -319,3 +319,25 @@ test("repair a removed warning without rebuilding unrelated search results", asy
   assert.equal(badges().length, 2);
   assert.equal(badges()[1] === second, true);
 });
+test("search tooltip respects AMOLED and flips above a low result", async (t) => {
+  const env = await searchPage(
+    "www.bing.com",
+    {
+      theme: "amoled",
+      newDomainList: { "safe.example": new Date().toISOString().slice(0, 10) },
+    },
+    '<li><h2><a href="https://safe.example/">Fresh</a></h2></li>',
+  );
+  t.after(() => env.window.close());
+  const badge = env.document.querySelector(".fmhy-new-badge");
+  badge.getBoundingClientRect = () => ({
+    top: env.window.innerHeight - 20,
+    bottom: env.window.innerHeight,
+    left: 10,
+    width: 40,
+  });
+  badge.dispatchEvent(new env.window.Event("mouseenter"));
+  const tip = env.document.querySelector(".fmhy-date-tip");
+  assert.equal(tip.style.backgroundColor, "rgb(0, 0, 0)");
+  assert.ok(parseFloat(tip.style.top) < env.window.innerHeight - 20);
+});

@@ -407,3 +407,35 @@ test("Japanese status icon labels cover unlisted and ordinary sites", async (t) 
     assert.equal(document.querySelector("#status-icon").alt, label);
   }
 });
+test("NEW tooltip uses popup theme and opens below the badge away from the verdict", async (t) => {
+  for (const [theme, color] of [
+    ["light", "rgb(255, 255, 255)"],
+    ["dark", "rgb(43, 43, 47)"],
+    ["amoled", "rgb(0, 0, 0)"],
+  ]) {
+    const browser = createBrowser(memoryStorage({ theme }));
+    browser.api.runtime.sendMessage = async () => ({
+      status: "safe",
+      isNew: true,
+      wikiAdded: new Date().toISOString().slice(0, 10),
+    });
+    const env = await page("index", browser);
+    t.after(() => env.window.close());
+    const badge = env.document.querySelector("#new-badge");
+    badge.getBoundingClientRect = () => ({
+      top: 150,
+      bottom: 168,
+      left: 135,
+      width: 40,
+    });
+    badge.focus();
+    const tip = env.document.querySelector(".fmhy-date-tip");
+    assert.equal(tip.style.backgroundColor, color);
+    assert.ok(parseFloat(tip.style.top) > 168);
+    assert.ok(tip.querySelector("[aria-hidden]"));
+    env.document.dispatchEvent(
+      new env.window.KeyboardEvent("keydown", { key: "Escape" }),
+    );
+    assert.ok(!tip.isConnected);
+  }
+});

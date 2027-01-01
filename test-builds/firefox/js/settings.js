@@ -22,6 +22,7 @@ SafeGuard.settings = (() => {
     monthly: 43200,
   });
   const highlightKeys = [
+    "theme",
     "highlightTrusted",
     "highlightUntrusted",
     "showWarningBanners",
@@ -79,7 +80,13 @@ SafeGuard.settings = (() => {
       : NaN;
   }
 
-  function attachBadgeTooltip(badge, day, fallback, locale) {
+  const tooltipColors = {
+    light: ["#ffffff", "#d7d9df", "#18191c", "#555962"],
+    dark: ["#2b2b2f", "#505057", "#ffffff", "#c8c9d0"],
+    amoled: ["#000000", "#424247", "#ffffff", "#c7c7cc"],
+  };
+
+  function attachBadgeTooltip(badge, day, fallback, locale, theme) {
     if (typeof day !== "string" || !isNewListing(day)) {
       badge.title = fallback;
       return;
@@ -111,25 +118,48 @@ SafeGuard.settings = (() => {
       const relative = new Intl.RelativeTimeFormat(locale, {
         numeric: "auto",
       }).format(-days, "day");
+      const [surface, edge, ink, muted] = tooltipColors[resolveTheme(theme)];
       tip = document.createElement("div");
       tip.className = "fmhy-date-tip";
       tip.setAttribute("role", "tooltip");
       tip.style.cssText = `all: initial; position: fixed; z-index: 2147483647; pointer-events: none;
-        background: #202124; border: 1px solid #44464b; border-radius: 8px;
-        padding: 8px 12px; color: #e5e5e7; font: 13px/1.5 system-ui, sans-serif;
+        background: ${surface}; border: 1px solid ${edge}; border-radius: 8px;
+        padding: 8px 12px; color: ${muted}; text-align:center; font: 13px/1.5 system-ui, sans-serif;
         box-shadow: 0 4px 12px #0003; width: max-content; max-width: calc(100vw - 40px);`;
       const heading = document.createElement("div");
-      heading.style.cssText =
-        "all: unset; display: block; font-weight: 700; color: white";
+      heading.style.cssText = `all: unset; display: block; font-weight: 700; color: ${ink}`;
       heading.textContent =
         relative.charAt(0).toLocaleUpperCase(locale) + relative.slice(1);
       tip.append(heading, date);
       document.body.append(tip);
       const rect = badge.getBoundingClientRect();
-      const left = rect.left + (rect.width - tip.offsetWidth) / 2;
-      const above = rect.top - tip.offsetHeight - 7;
-      tip.style.left = `${Math.max(6, Math.min(left, window.innerWidth - tip.offsetWidth - 6))}px`;
-      tip.style.top = `${above >= 6 ? above : rect.bottom + 7}px`;
+      const center = rect.left + rect.width / 2;
+      const left = Math.max(
+        6,
+        Math.min(
+          center - tip.offsetWidth / 2,
+          window.innerWidth - tip.offsetWidth - 6,
+        ),
+      );
+      const below = rect.bottom + 10;
+      const above = rect.top - tip.offsetHeight - 10;
+      const flip =
+        below + tip.offsetHeight > window.innerHeight - 6 && above >= 6;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${flip ? above : below}px`;
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.style.cssText = `all: initial; position:absolute; width:8px; height:8px;
+        background:${surface}; border:1px solid ${edge}; border-width:1px 0 0 1px;
+        left:clamp(10px, ${center - left - 6}px, 100% - 20px); ${flip ? "bottom" : "top"}:-5px;
+        transform:rotate(${flip ? 225 : 45}deg); pointer-events:none;`;
+      tip.append(arrow);
+      if (!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+        tip.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 120,
+          easing: "ease-out",
+        });
+      }
       window.addEventListener("scroll", hide, true);
       window.addEventListener("resize", hide);
       document.addEventListener("keydown", dismiss);
@@ -170,13 +200,16 @@ SafeGuard.settings = (() => {
     return next === null || now >= next;
   }
 
-  function applyTheme(theme) {
-    const resolved = ["light", "dark", "amoled"].includes(theme)
+  function resolveTheme(theme) {
+    return ["light", "dark", "amoled"].includes(theme)
       ? theme
-      : window.matchMedia("(prefers-color-scheme: dark)").matches
+      : window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
         ? "dark"
         : "light";
-    document.body.setAttribute("data-theme", resolved);
+  }
+
+  function applyTheme(theme) {
+    document.body.setAttribute("data-theme", resolveTheme(theme));
   }
 
   return {

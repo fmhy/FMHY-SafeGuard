@@ -157,6 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         response.wikiAdded,
         newBadge.title,
         window.i18n.getCurrentLanguage(),
+        theme,
       );
       // Update the popup with the result
       handleStatusUpdate(response.status, displayUrl, response);
