@@ -573,3 +573,38 @@ test("overview formats counts and excludes expired and future additions", async 
   await settle();
   assert.equal(count("recentCount"), "1");
 });
+test("header theme picker syncs with General, dismisses and persists", async (t) => {
+  const browser = createBrowser(memoryStorage({ theme: "dark" }));
+  const env = await page("settings-page", browser);
+  t.after(() => env.window.close());
+  const { document, window } = env;
+  const trigger = document.querySelector("#themeTrigger");
+  const menu = document.querySelector("#themeChoices");
+  assert.ok(trigger);
+  assert.match(trigger.title, /Dark/);
+  assert.ok(menu.hidden);
+  trigger.click();
+  assert.equal(document.activeElement.dataset.mode, "dark");
+  document.activeElement.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
+  assert.ok(menu.hidden);
+  assert.equal(document.activeElement, trigger);
+  trigger.click();
+  menu.querySelector("[data-mode=light]").click();
+  assert.ok(menu.hidden);
+  assert.equal(document.body.dataset.theme, "light");
+  assert.equal(
+    document.querySelector(".themeChoice .active").dataset.mode,
+    "light",
+  );
+  document.querySelector("#nav-general").click();
+  document.querySelector(".themeChoice [data-mode=amoled]").click();
+  assert.equal(menu.querySelector(".active").dataset.mode, "amoled");
+  trigger.click();
+  document.body.click();
+  assert.ok(menu.hidden);
+  document.querySelector("#saveSettings").click();
+  await settle();
+  assert.equal(browser.storage.data.theme, "amoled");
+});

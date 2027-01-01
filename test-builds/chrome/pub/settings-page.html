@@ -17,10 +17,61 @@
         <span id="versionNumber"></span>
       </div>
       <div class="themes">
-        <button data-mode="system" data-i18n="themeSystem"></button>
-        <button data-mode="light" data-i18n="themeLight"></button>
-        <button data-mode="dark" data-i18n="themeDark"></button>
-        <button data-mode="amoled" data-i18n="amoled"></button>
+        <button
+          id="themeTrigger"
+          aria-controls="themeChoices"
+          aria-expanded="false"
+          disabled
+        ></button>
+        <div id="themeChoices" hidden>
+          <button data-mode="system">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M12 18v3m-4 0h8" />
+            </svg>
+            <span data-i18n="themeSystem"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+          <button data-mode="light">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg>
+            <span data-i18n="themeLight"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+          <button data-mode="dark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z" />
+            </svg>
+            <span data-i18n="themeDark"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+          <button data-mode="amoled">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="black" />
+              <circle
+                cx="12"
+                cy="12"
+                r="5.5"
+                fill="currentColor"
+                stroke="none"
+              />
+            </svg>
+            <span data-i18n="amoled"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
     <main>

@@ -114,21 +114,52 @@ header {
   padding-left: 15px;
 }
 .themes {
-  gap: 3px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 3px;
-  flex-wrap: wrap;
+  position: relative;
+  margin-left: auto;
 }
-.themes button {
-  font-size: 12px;
-  padding: 6px 12px;
-}
-.themes .active {
-  background: var(--chip);
+#themeTrigger {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   color: var(--accent);
-  font-weight: 650;
+}
+#themeTrigger[aria-expanded="true"] {
+  background: var(--chip);
+}
+#themeChoices {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: var(--panel);
+  padding: 5px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 28px #0003;
+  border-radius: 12px;
+  min-width: min(190px, 90vw);
+  max-width: 90vw;
+  width: max-content;
+  z-index: 10;
+}
+#themeChoices button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+#themeChoices .active {
+  color: var(--accent);
+  background: var(--tint);
+}
+.check {
+  margin-left: auto;
+}
+#themeChoices button:not(.active) .check {
+  visibility: hidden;
 }
 main {
   max-width: 1340px;
@@ -400,13 +431,6 @@ article {
   header {
     flex-wrap: wrap;
     padding: 10px 4%;
-  }
-  .themes button {
-    padding: 6px 9px;
-    min-height: 36px;
-  }
-  .themes {
-    margin-left: auto;
   }
   .brand {
     font-size: 16px;
@@ -738,9 +762,6 @@ body[data-theme="amoled"] {
   }
   #domainForm input {
     flex-basis: 100%;
-  }
-  .themes button {
-    min-height: 40px;
   }
   .row {
     flex-wrap: wrap;

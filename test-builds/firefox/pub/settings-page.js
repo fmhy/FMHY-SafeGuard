@@ -59,16 +59,59 @@ document.addEventListener("DOMContentLoaded", async () => {
   section.onchange = () => navigate(section.value);
   navigate("overview");
   const theme = element("themeSelect");
+  const trigger = element("themeTrigger");
+  const choices = element("themeChoices");
+  const picker = trigger.parentElement;
+  function toggleChoices(open) {
+    choices.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) choices.querySelector(".active").focus();
+  }
+  trigger.onclick = () => toggleChoices(choices.hidden);
+  for (const event of ["click", "focusin"])
+    document.addEventListener(event, (e) => {
+      if (!choices.hidden && !picker.contains(e.target)) toggleChoices(false);
+    });
+  picker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !choices.hidden) {
+      toggleChoices(false);
+      trigger.focus();
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    if (choices.hidden) {
+      toggleChoices(true);
+      return;
+    }
+    const options = [...choices.children];
+    const offset = event.key === "ArrowDown" ? 1 : -1;
+    options[
+      (options.indexOf(document.activeElement) + offset + options.length) %
+        options.length
+    ].focus();
+  });
   function drawTheme() {
+    if (!theme.value) theme.value = "system";
     applyTheme(theme.value);
     for (const button of document.querySelectorAll("[data-mode]")) {
       const active = button.dataset.mode === theme.value;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     }
+    const current = choices.querySelector(".active");
+    trigger.replaceChildren(current.querySelector("svg").cloneNode(true));
+    trigger.title = `${tr("theme")}: ${current.textContent.trim()}`;
+    trigger.setAttribute("aria-label", trigger.title);
+    trigger.disabled = false;
   }
   for (const button of document.querySelectorAll("[data-mode]"))
     button.onclick = () => {
+      if (choices.contains(button)) {
+        toggleChoices(false);
+        trigger.focus();
+      }
+      if (theme.value === button.dataset.mode) return;
       theme.value = button.dataset.mode;
       drawTheme();
       markDirty();
