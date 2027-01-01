@@ -575,3 +575,66 @@ test("guide revalidation skips unchanged bodies across restarts and invalidates 
   await second.refresh();
   assert.equal(second.getSiteStatus("https://extra.example").status, "no_data");
 });
+test("guide metadata follows the primary resource, persists, updates, and fetches notes only on demand", async () => {
+  const ctx = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(ctx);
+  let notes = 0;
+  let guide = [
+    "* [Example](https://site.example/) - Archive / PW: `demo` / [Mirror](https://mirror.example/) / [Note](https://github.com/fmhy/edit/blob/main/docs/.vitepress/notes/demo-note.md)",
+    "* [Join](https://join.example/) - Invite Code: `hello`",
+    "* [File](https://rentry.co/collection#one) - PW: sample",
+    "* [Other](https://rentry.co/collection#two) - No password",
+    "* [Fake](https://fake.example/) - [Note](https://evil.example/docs/.vitepress/notes/other.md)",
+    "* [One](https://one.example/) or [Two](https://two.example/) - PW: `ambiguous`",
+    "* [Mix](https://mix.example/) - PW: `first`",
+    "* [Mix](https://mix.example/) - PW: `second`",
+  ].join("\n");
+  const make = () =>
+    ctx.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url) => {
+        if (url.startsWith(ctx.SafeGuard.config.notesBaseURL)) {
+          assert.equal(url, ctx.SafeGuard.config.notesBaseURL + "demo-note.md");
+          notes++;
+          return { ok: true, text: async () => "A note" };
+        }
+        if (ctx.SafeGuard.config.safeListURLs.includes(url))
+          return { ok: true, text: async () => guide };
+        return remote.fetch(url);
+      },
+    });
+  let cat = make();
+  await cat.initialize();
+  await cat.refresh();
+  cat = make();
+  await cat.initialize();
+  assert.equal(notes, 0);
+  assert.equal(cat.getSiteStatus("https://site.example/file").password, "demo");
+  assert.equal(cat.getSiteStatus("https://join.example").inviteCode, "hello");
+  assert.equal(
+    cat.getSiteStatus("https://rentry.co/collection#one").password,
+    "sample",
+  );
+  for (const host of [
+    "mirror.example",
+    "one.example",
+    "two.example",
+    "mix.example",
+    "sub.site.example",
+    "rentry.co/collection#two",
+  ])
+    assert.equal(cat.getSiteStatus("https://" + host).password, null, host);
+  assert.equal((await cat.getNoteForSite("https://fake.example")).note, null);
+  assert.equal(notes, 0);
+  for (let i = 0; i < 2; i++)
+    assert.equal(
+      (await cat.getNoteForSite("https://site.example")).note,
+      "A note",
+    );
+  assert.equal(notes, 1);
+  guide = "* [Example](https://site.example/) - Archive";
+  await cat.refresh();
+  assert.equal(cat.getSiteStatus("https://site.example").password, null);
+  assert.equal((await cat.getNoteForSite("https://site.example")).note, null);
+});

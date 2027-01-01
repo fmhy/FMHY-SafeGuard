@@ -136,11 +136,12 @@ SafeGuard.createCatalogue = ({
     );
     const tags = responses.map((response) => response.headers?.get("etag"));
     const guideTag = tags.every(Boolean)
-      ? JSON.stringify([1, config.safeListURLs, tags])
+      ? JSON.stringify([2, config.safeListURLs, tags])
       : null;
     if (
       guideTag &&
       guideTag === snapshot.guideTag &&
+      snapshot.guideMetadata &&
       snapshot.resourceIdentityVersion === config.resourceIdentityVersion &&
       Array.isArray(snapshot.safeSiteList) &&
       Array.isArray(snapshot.starredSites) &&
@@ -156,6 +157,7 @@ SafeGuard.createCatalogue = ({
     const allUrls = [];
     const starredUrls = [];
     const fmhyResourceMap = {};
+    const guideMetadata = {};
     guides.forEach((markdown, index) => {
       allUrls.push(...parser.extractUrlsFromMarkdown(markdown));
       starredUrls.push(...parser.extractStarredUrlsFromMarkdown(markdown));
@@ -166,6 +168,7 @@ SafeGuard.createCatalogue = ({
       const guideMap = parser.extractFmhyResourceMap(
         markdown,
         `https://fmhy.net/${name}`,
+        guideMetadata,
       );
       for (const [url, guide] of Object.entries(guideMap)) {
         const normalized = resources.normalizeResourceUrl(url);
@@ -181,6 +184,7 @@ SafeGuard.createCatalogue = ({
       starredSites: uniqueResources(starredUrls),
       fmhyResourceMap,
       guideTag,
+      guideMetadata,
       safeDomainList: resources.extractUniqueHostnamesFromUrls(safeSiteList),
     };
   }
@@ -213,6 +217,7 @@ SafeGuard.createCatalogue = ({
       starredSites,
       fmhyResourceMap,
       guideTag,
+      guideMetadata,
       safeDomainList,
     } = guides;
     return {
@@ -227,6 +232,7 @@ SafeGuard.createCatalogue = ({
       unsafeDomainList: resources.extractUniqueHostnamesFromUrls(unsafeSites),
       safeDomainList,
       guideTag,
+      guideMetadata,
       unsafeFilterCount: unsafeSites.length,
       potentiallyUnsafeFilterCount: potentiallyUnsafeSites.length,
       fmhyFilterCount: fmhySites.length,
@@ -404,6 +410,7 @@ SafeGuard.createCatalogue = ({
       ...cacheKeys,
       ...newListingKeys,
       "guideTag",
+      "guideMetadata",
       "safeDomainList",
       "unsafeDomainList",
     ]);
@@ -417,6 +424,7 @@ SafeGuard.createCatalogue = ({
             safeSiteList: [],
             starredSites: [],
             fmhyResourceMap: {},
+            guideMetadata: {},
             newListings: {},
             newDomainList: {},
           },
@@ -522,11 +530,35 @@ SafeGuard.createCatalogue = ({
     return getReasonForUrl(url) ? result("unsafe") : noData;
   }
 
+  function guideDetails(url) {
+    const values = snapshot.guideMetadata;
+    if (!values) return {};
+    const normalized = resources.normalizeResourceUrl(url);
+    const parsed = new URL(normalized);
+    const keys = [normalized];
+    if (!resources.isSharedResourceHost(parsed.hostname))
+      keys.push(parsed.origin);
+    const result = {};
+    for (const field of ["password", "inviteCode", "note"]) {
+      for (const key of keys) {
+        const id = field + ":" + key;
+        if (Object.hasOwn(values, id)) {
+          result[field] = values[id];
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
   function getSiteStatus(url) {
     const result = classify(url);
     if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return result;
     try {
       const domain = new URL(url).hostname;
+      const details = ["safe", "starred"].includes(result.status)
+        ? guideDetails(url)
+        : {};
       const firstSeen = ["safe", "starred"].includes(result.status)
         ? snapshot.newListings?.[result.matchedUrl]
         : undefined;
@@ -544,8 +576,10 @@ SafeGuard.createCatalogue = ({
         reason: ["unsafe", "potentially_unsafe"].includes(result.status)
           ? getReasonForUrl(url) || getReasonForDomain(domain)
           : null,
-        password: metadata.getPasswordForDomain(domain, url),
-        inviteCode: metadata.getInviteCodeForDomain(domain),
+        password:
+          details.password || metadata.getPasswordForDomain(domain, url),
+        inviteCode:
+          details.inviteCode || metadata.getInviteCodeForDomain(domain),
       };
     } catch {
       return result;
@@ -555,7 +589,14 @@ SafeGuard.createCatalogue = ({
   async function getNoteForSite(url) {
     let slug;
     try {
-      slug = metadata.getNoteSlugForDomain(new URL(url).hostname);
+      const parsed = new URL(url);
+      const linked = /^https?:$/.test(parsed.protocol)
+        ? guideDetails(url).note
+        : null;
+      slug =
+        linked && /^[a-z0-9_-]+$/i.test(linked)
+          ? linked
+          : metadata.getNoteSlugForDomain(parsed.hostname);
     } catch {
       return { note: null };
     }
