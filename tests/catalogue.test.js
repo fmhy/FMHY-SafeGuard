@@ -529,3 +529,49 @@ test("unchanged refresh skips catalogue writes but still picks up changed reason
   await catalogue.refresh();
   assert.equal(storage.data.unsafeReasons["new-unsafe.example"], "Updated");
 });
+test("guide revalidation skips unchanged bodies across restarts and invalidates changed or absent tags", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  const guides = context.SafeGuard.config.safeListURLs;
+  let reads = 0,
+    tag = "v1";
+  const make = () =>
+    context.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url, options) => {
+        const response = await remote.fetch(url);
+        if (!guides.includes(url)) return response;
+        return {
+          ...response,
+          headers: { get: () => (url === guides[0] ? tag : "stable") },
+          text: async () => {
+            reads++;
+            return (
+              (await response.text()) +
+              (tag === "v2" ? "\n* [Extra](https://extra.example)" : "")
+            );
+          },
+        };
+      },
+    });
+  const first = make();
+  await first.initialize();
+  await first.refresh();
+  assert.equal(reads, guides.length);
+  const second = make();
+  await second.initialize();
+  reads = 0;
+  await second.refresh();
+  assert.equal(reads, 0);
+  assert.equal(
+    second.getSiteStatus("https://new-safe.example/path").status,
+    "starred",
+  );
+  tag = "v2";
+  await second.refresh();
+  assert.equal(second.getSiteStatus("https://extra.example").status, "safe");
+  tag = null;
+  await second.refresh();
+  assert.equal(second.getSiteStatus("https://extra.example").status, "no_data");
+});

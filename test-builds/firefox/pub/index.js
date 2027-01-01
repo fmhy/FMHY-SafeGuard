@@ -94,11 +94,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     await window.i18n.ready;
   }
 
-  // Check site status immediately
-  await checkSiteStatus();
-
-  // Check for notes for this site
-  await fetchNoteForSite();
+  // Render each result as soon as it arrives, independently of the other.
+  await Promise.all([checkSiteStatus(), fetchNoteForSite()]);
 
   async function checkSiteStatus() {
     try {

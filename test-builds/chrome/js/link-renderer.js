@@ -4,6 +4,17 @@ SafeGuard.createLinkRenderer = (getSettings) => {
   const { normalizeDomain } = SafeGuard.settings;
   const originals = new WeakMap();
   const badges = new WeakMap();
+  const repairs = new WeakMap();
+  function trackBadge(map, link, badge, replace) {
+    const href = link.href;
+    map.set(link, badge);
+    repairs.set(badge, () => {
+      if (!link.isConnected || link.href !== href || map.get(link) !== badge)
+        return false;
+      if (!badge.isConnected) replace();
+      return map.get(link)?.isConnected === true;
+    });
+  }
   const newBadges = new WeakMap();
   function remember(link) {
     if (!originals.has(link))
@@ -125,7 +136,9 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     // Inside a block-level title the pill stays on the title's line.
     if (link.contains(heading)) heading.append(badge);
     else link.after(badge);
-    newBadges.set(link, badge);
+    trackBadge(newBadges, link, badge, () =>
+      addNewBadge(link, label, title, day),
+    );
     return true;
   }
 
@@ -150,7 +163,9 @@ SafeGuard.createLinkRenderer = (getSettings) => {
             badge.className = "fmhy-unsafe-badge";
             setUnsafeBadgeContent(badge, reason);
             siteDiv.appendChild(badge);
-            badges.set(link, badge);
+            trackBadge(badges, link, badge, () =>
+              addWarningBanner(link, reason),
+            );
           }
           return;
         }
@@ -177,7 +192,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     });
 
     badge.className = "fmhy-unsafe-badge";
-    badges.set(link, badge);
+    trackBadge(badges, link, badge, () => addWarningBanner(link, reason));
 
     // Add the warning icon and text
     setUnsafeBadgeContent(badge, reason);
@@ -232,6 +247,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
   return {
     clear,
     clearAll,
+    repairBadge: (badge) => repairs.get(badge)?.(),
     highlightLink,
     addNewBadge,
     addWarningBanner,

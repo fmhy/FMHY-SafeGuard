@@ -123,24 +123,36 @@ SafeGuard.createCatalogue = ({
     };
   }
 
-  async function download() {
-    const [unsafeText, potentiallyUnsafeText, fmhyText, reasonsText, guides] =
-      await Promise.all([
-        fetchText(config.filterListURLUnsafe),
-        fetchText(config.filterListURLPotentiallyUnsafe),
-        fetchText(config.fmhyFilterListURL),
-        fetchText(config.unsafeReasonsURL),
-        Promise.all(config.safeListURLs.map(fetchText)),
-      ]);
-    const unsafeReasons = JSON.parse(reasonsText);
+  async function loadGuides() {
+    // Browser-managed HTTP revalidation avoids hand-written conditional headers.
+    // Guide order matters for duplicates. Invalidate on parser schema changes.
+    const responses = await Promise.all(
+      config.safeListURLs.map(async (url) => {
+        const response = await fetchRemote(url, { cache: "no-cache" });
+        if (!response.ok)
+          throw new Error(`Could not update ${url}: HTTP ${response.status}`);
+        return response;
+      }),
+    );
+    const tags = responses.map((response) => response.headers?.get("etag"));
+    const guideTag = tags.every(Boolean)
+      ? JSON.stringify([1, config.safeListURLs, tags])
+      : null;
     if (
-      !unsafeReasons ||
-      Array.isArray(unsafeReasons) ||
-      typeof unsafeReasons !== "object" ||
-      Object.values(unsafeReasons).some((reason) => typeof reason !== "string")
+      guideTag &&
+      guideTag === snapshot.guideTag &&
+      snapshot.resourceIdentityVersion === config.resourceIdentityVersion &&
+      Array.isArray(snapshot.safeSiteList) &&
+      Array.isArray(snapshot.starredSites) &&
+      snapshot.fmhyResourceMap &&
+      !Object.values(snapshot.fmhyResourceMap).some((url) => url.includes("#-"))
     ) {
-      throw new Error("Invalid unsafe-site reasons data");
+      for (const response of responses) response.body?.cancel().catch(() => {});
+      return snapshot;
     }
+    const guides = await Promise.all(
+      responses.map((response) => response.text()),
+    );
     const allUrls = [];
     const starredUrls = [];
     const fmhyResourceMap = {};
@@ -163,13 +175,46 @@ SafeGuard.createCatalogue = ({
     const uniqueResources = (urls) => [
       ...new Set(urls.map(resources.normalizeResourceUrl).filter(Boolean)),
     ];
+    const safeSiteList = uniqueResources(allUrls);
+    return {
+      safeSiteList,
+      starredSites: uniqueResources(starredUrls),
+      fmhyResourceMap,
+      guideTag,
+      safeDomainList: resources.extractUniqueHostnamesFromUrls(safeSiteList),
+    };
+  }
+
+  async function download() {
+    const [unsafeText, potentiallyUnsafeText, fmhyText, reasonsText, guides] =
+      await Promise.all([
+        fetchText(config.filterListURLUnsafe),
+        fetchText(config.filterListURLPotentiallyUnsafe),
+        fetchText(config.fmhyFilterListURL),
+        fetchText(config.unsafeReasonsURL),
+        loadGuides(),
+      ]);
+    const unsafeReasons = JSON.parse(reasonsText);
+    if (
+      !unsafeReasons ||
+      Array.isArray(unsafeReasons) ||
+      typeof unsafeReasons !== "object" ||
+      Object.values(unsafeReasons).some((reason) => typeof reason !== "string")
+    ) {
+      throw new Error("Invalid unsafe-site reasons data");
+    }
     const unsafeSites = resources.extractUrlsFromFilterList(unsafeText);
     const potentiallyUnsafeSites = resources.extractUrlsFromFilterList(
       potentiallyUnsafeText,
     );
     const fmhySites = resources.extractUrlsFromFilterList(fmhyText);
-    const safeSiteList = uniqueResources(allUrls);
-    const starredSites = uniqueResources(starredUrls);
+    const {
+      safeSiteList,
+      starredSites,
+      fmhyResourceMap,
+      guideTag,
+      safeDomainList,
+    } = guides;
     return {
       unsafeSites,
       potentiallyUnsafeSites,
@@ -180,7 +225,8 @@ SafeGuard.createCatalogue = ({
       fmhyResourceMap,
       resourceIdentityVersion: config.resourceIdentityVersion,
       unsafeDomainList: resources.extractUniqueHostnamesFromUrls(unsafeSites),
-      safeDomainList: resources.extractUniqueHostnamesFromUrls(safeSiteList),
+      safeDomainList,
+      guideTag,
       unsafeFilterCount: unsafeSites.length,
       potentiallyUnsafeFilterCount: potentiallyUnsafeSites.length,
       fmhyFilterCount: fmhySites.length,
@@ -357,6 +403,7 @@ SafeGuard.createCatalogue = ({
     const stored = await storage.get([
       ...cacheKeys,
       ...newListingKeys,
+      "guideTag",
       "safeDomainList",
       "unsafeDomainList",
     ]);

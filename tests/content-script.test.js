@@ -305,3 +305,17 @@ test("badge repair does not reload the catalogue", async (t) => {
   assert.ok(env.document.querySelector(".fmhy-unsafe-badge"));
   assert.equal(env.browser.storage.reads.length, count);
 });
+test("repair a removed warning without rebuilding unrelated search results", async (t) => {
+  const env = await searchPage(
+    "www.bing.com",
+    { unsafeDomainList: ["unsafe.example", "other.example"] },
+    '<article><a href="https://unsafe.example">First</a></article><article><a href="https://other.example">Second</a></article>',
+  );
+  t.after(() => env.window.close());
+  const badges = () => env.document.querySelectorAll(".fmhy-unsafe-badge");
+  const [first, second] = badges();
+  first.remove();
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  assert.equal(badges().length, 2);
+  assert.equal(badges()[1] === second, true);
+});
