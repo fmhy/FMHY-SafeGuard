@@ -3,7 +3,7 @@
     "name": "__MSG_extensionName__",
     "default_locale": "en",
     "author": "Kenneth Hendricks & contributors",
-    "version": "1.4.7",
+    "version": "1.5.0",
     "icons": {
         "128": "res/ext_icon_144.png"
     },
@@ -105,6 +105,7 @@
             "js/guide-parser.js",
             "js/site-metadata.js",
             "js/curated-resources.js",
+            "js/notes.js",
             "js/catalogue.js",
             "js/toolbar.js",
             "js/background.js"

@@ -84,9 +84,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // Apply theme
-  const { theme, showNewBadges } = await SafeGuard.settings.read(
-    browserAPI.storage.local,
-  );
+  const preferences = await SafeGuard.settings.read(browserAPI.storage.local);
+  const { theme, showNewBadges } = preferences;
   SafeGuard.settings.applyTheme(theme);
 
   // Wait for i18n to be ready
@@ -94,11 +93,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     await window.i18n.ready;
   }
 
-  // Check site status immediately
-  await checkSiteStatus();
-
-  // Check for notes for this site
-  await fetchNoteForSite();
+  // Render each result as soon as it arrives, independently of the other.
+  await Promise.all([
+    checkSiteStatus(),
+    preferences.showNotes && fetchNoteForSite(),
+  ]);
 
   async function checkSiteStatus() {
     try {
@@ -155,17 +154,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const displayUrl = formatDisplayUrl(response, currentUrl);
 
-      // Update the popup with the result
-      handleStatusUpdate(
-        response.status,
-        displayUrl,
-        response.reason,
-        response.password,
-        response.inviteCode,
-        response.fmhyUrl,
-        response.matchedUrl,
-        response.isNew,
+      SafeGuard.settings.attachBadgeTooltip(
+        newBadge,
+        response.wikiAdded,
+        newBadge.title,
+        window.i18n.getCurrentLanguage(),
+        theme,
       );
+      // Update the popup with the result
+      handleStatusUpdate(response.status, displayUrl, response);
     } catch (error) {
       console.error("Error checking site status:", error);
       errorMessage.textContent = `Error: ${error.message}`;
@@ -176,12 +173,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   function handleStatusUpdate(
     status,
     displayUrl,
-    reason,
-    password,
-    inviteCode,
-    fmhyUrl,
-    resourceUrl,
-    isNew = false,
+    {
+      reason,
+      password,
+      inviteCode,
+      fmhyUrl,
+      matchedUrl: resourceUrl,
+      isNew,
+      guideLabel,
+      guideTags,
+      glowingStar,
+      recentlyRemoved,
+    } = {},
   ) {
     let message;
     newBadge.classList.toggle(
@@ -191,7 +194,33 @@ document.addEventListener("DOMContentLoaded", async () => {
       ),
     );
 
-    if (fmhyUrl && (status === "safe" || status === "starred")) {
+    const listed = status === "safe" || status === "starred";
+    if (listed && preferences.showFeatureTags && Array.isArray(guideTags)) {
+      const tags = document.getElementById("guide-tags");
+      const tagKeys = new Map([
+        ["Dual Audio", "tagDualAudio"],
+        ["External Subs", "tagExternalSubs"],
+        ["Ad-Toggle", "tagAdToggle"],
+      ]);
+      for (const tag of guideTags) {
+        if (typeof tag !== "string" || !tag.trim()) continue;
+        const chip = document.createElement("span");
+        chip.textContent = tagKeys.has(tag)
+          ? window.i18n.getMessage(tagKeys.get(tag))
+          : tag;
+        tags.append(chip);
+      }
+    }
+
+    if (fmhyUrl && listed) {
+      if (
+        preferences.showCategories &&
+        typeof guideLabel === "string" &&
+        guideLabel.trim()
+      ) {
+        document.getElementById("listed-in").hidden = false;
+        fmhyResourceLink.textContent = guideLabel;
+      }
       fmhyResourceLink.href = fmhyUrl;
       fmhyResourceLink.classList.add("visible");
       fmhyLinkContext = { fmhyUrl, resourceUrl };
@@ -209,8 +238,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       reasonContainer.classList.remove("visible");
     }
 
-    showCopyableValue("password", password);
-    showCopyableValue("invite-code", inviteCode);
+    if (preferences.showPasswords) showCopyableValue("password", password);
+    if (preferences.showInviteCodes)
+      showCopyableValue("invite-code", inviteCode);
 
     // Use i18n for status messages if available
     const getMessage = window.i18n
@@ -240,6 +270,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         break;
       case "starred":
         message =
+          (glowingStar &&
+            (getMessage("statusSuperstar", displayUrl) ||
+              `${displayUrl} is an FMHY <strong>Superstar</strong>.`)) ||
           getMessage("statusStarred", displayUrl) ||
           `${displayUrl} is a <strong>starred</strong> site.`;
         break;
@@ -261,6 +294,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         break;
       case "no_data":
+        if (preferences.showRecentRemovals && recentlyRemoved) {
+          message = getMessage("statusRecentlyRemoved", displayUrl);
+          document.getElementById("removed-link").hidden = false;
+          break;
+        }
         message =
           getMessage("statusNoData", displayUrl) ||
           `No data available for <strong>${displayUrl}</strong>.`;
@@ -271,16 +309,19 @@ document.addEventListener("DOMContentLoaded", async () => {
           `${displayUrl} is not in our database.`;
     }
 
-    updateUI(status, message);
+    updateUI(status, message, status === "starred" && !!glowingStar);
   }
 
-  function updateUI(status, message) {
+  function updateUI(status, message, superstar = false) {
+    statusIcon.classList.toggle("glowing", superstar);
     const icons = {
       unsafe: "../res/icons/unsafe.png",
       potentially_unsafe: "../res/icons/potentially_unsafe.png",
       fmhy: "../res/icons/fmhy.png",
       safe: "../res/icons/safe.png",
-      starred: "../res/icons/starred.png",
+      starred: superstar
+        ? "../res/icons/glowing.png"
+        : "../res/icons/starred.png",
       browser_page: "../res/ext_icon_144.png",
       extension_page: "../res/ext_icon_144.png",
       no_data: "../res/icons/default.png",
@@ -289,8 +330,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     statusIcon.src = icons[status] || icons["unknown"];
-    statusIcon.alt =
-      status === "no_data" ? "Not listed in FMHY" : "Site status";
+    statusIcon.alt = superstar
+      ? window.i18n.getMessage("superstarIcon")
+      : status === "no_data"
+        ? window.i18n.getMessage("unlistedIcon")
+        : window.i18n.getMessage("siteStatusIcon");
     window.i18n.renderSanitizedMarkup(
       statusMessage,
       message || "An unknown error occurred.",

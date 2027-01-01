@@ -1,4 +1,73 @@
 {
+  "moreDomains": {
+    "message": "Show more domains"
+  },
+  "password": {
+    "message": "Password"
+  },
+  "inviteCode": {
+    "message": "Invite code"
+  },
+  "copyValue": {
+    "message": "Copy"
+  },
+  "unsafeBanner": {
+    "message": "FMHY Unsafe Site"
+  },
+  "recommendations": {
+    "message": "Recommendations & recent additions"
+  },
+  "starredTotal": {
+    "message": "Starred sites"
+  },
+  "superstarTotal": {
+    "message": "Superstars"
+  },
+  "recentTotal": {
+    "message": "New in 7 days"
+  },
+  "recommendationInfo": {
+    "message": "Superstars are included in Starred sites. Recommendations don’t change a site’s safety rating."
+  },
+  "popupAppearance": {
+    "message": "Popup Appearance"
+  },
+  "showCategories": {
+    "message": "“Listed in” categories"
+  },
+  "showFeatureTags": {
+    "message": "Feature tags"
+  },
+  "showNotes": {
+    "message": "FMHY notes"
+  },
+  "showPasswords": {
+    "message": "Archive passwords"
+  },
+  "showInviteCodes": {
+    "message": "Invite codes"
+  },
+  "showRecentRemovals": {
+    "message": "Recently removed notices"
+  },
+  "unlistedIcon": {
+    "message": "Not listed in FMHY"
+  },
+  "siteStatusIcon": {
+    "message": "Site status"
+  },
+  "tagDualAudio": {
+    "message": "Dual Audio"
+  },
+  "tagExternalSubs": {
+    "message": "External Subs"
+  },
+  "tagAdToggle": {
+    "message": "Ad-Toggle"
+  },
+  "superstarIcon": {
+    "message": "FMHY Superstar"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"
@@ -85,9 +154,34 @@
       }
     }
   },
+  "statusSuperstar": {
+    "message": "$DOMAIN$ is an FMHY <strong>Superstar</strong>.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
   "statusUnknown": {
     "message": "$DOMAIN$ is not in our database.",
     "description": "Unknown site message",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Listed in"
+  },
+  "viewRecentRemovals": {
+    "message": "View recent removals →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "FMHY recently removed <strong>$DOMAIN$</strong> from its guides.",
     "placeholders": {
       "domain": {
         "content": "$1",
@@ -392,5 +486,155 @@
   "newBadgeTitle": {
     "message": "Recently added to FMHY. This is not a separate safety rating.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Overview"
+  },
+  "general": {
+    "message": "General"
+  },
+  "protection": {
+    "message": "Protection"
+  },
+  "myDomains": {
+    "message": "Domain Management"
+  },
+  "domainSearch": {
+    "message": "Search domains"
+  },
+  "allDomains": {
+    "message": "All domains"
+  },
+  "emptyDomains": {
+    "message": "No personal domains yet. Add a domain above or paste a list in Bulk edit."
+  },
+  "noMatches": {
+    "message": "No matching domains."
+  },
+  "domainConflict": {
+    "message": "This domain appears in both lists. Choose one classification before saving."
+  },
+  "domainRating": {
+    "message": "Domain classification"
+  },
+  "resetColor": {
+    "message": "Reset color"
+  },
+  "sampleSafeTitle": {
+    "message": "Digital library"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Download mirror"
+  },
+  "sampleOnly": {
+    "message": "Example only"
+  },
+  "domainName": {
+    "message": "Domain name"
+  },
+  "livePreview": {
+    "message": "Live preview"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Archive"
+  },
+  "exampleCommunity": {
+    "message": "Community"
+  },
+  "exampleRemoved": {
+    "message": "Removed"
+  },
+  "exampleOnly": {
+    "message": "Sample data. Change a setting to see its effect."
+  },
+  "addDomain": {
+    "message": "Add domain"
+  },
+  "removeDomain": {
+    "message": "Remove"
+  },
+  "editList": {
+    "message": "Bulk edit"
+  },
+  "invalidDomain": {
+    "message": "Enter a valid domain."
+  },
+  "trustedLabel": {
+    "message": "Trusted"
+  },
+  "untrustedLabel": {
+    "message": "Untrusted"
+  },
+  "saveError": {
+    "message": "Could not save settings. Please try again."
+  },
+  "loadError": {
+    "message": "Could not load settings."
+  },
+  "noTime": {
+    "message": "Not yet"
+  },
+  "pendingUpdate": {
+    "message": "Update pending"
+  },
+  "nextCheck": {
+    "message": "Next update"
+  },
+  "sectionMenu": {
+    "message": "Settings"
+  },
+  "exampleResults": {
+    "message": "Example search results"
+  },
+  "exampleReason": {
+    "message": "Misleading download buttons"
+  },
+  "warningOff": {
+    "message": "The browser opens flagged sites without pausing."
+  },
+  "alwaysVisible": {
+    "message": "Safety ratings and warnings stay visible in the popup."
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "previewNote": {
+    "message": "Use the password to extract the files."
+  },
+  "appearanceHint": {
+    "message": "Choose what appears alongside the safety rating."
+  },
+  "guideHint": {
+    "message": "Show the guide and section for each site."
+  },
+  "tagsHint": {
+    "message": "Show video quality, audio and subtitle options."
+  },
+  "notesHint": {
+    "message": "Load guidance from FMHY when available."
+  },
+  "passwordHint": {
+    "message": "Show public passwords for downloads."
+  },
+  "inviteHint": {
+    "message": "Show invitation codes from the guide."
+  },
+  "removedHint": {
+    "message": "Show a notice for 30 days after a listing disappears."
+  },
+  "newLabel": {
+    "message": "NEW badges"
+  },
+  "unsavedChanges": {
+    "message": "Unsaved changes"
   }
 }

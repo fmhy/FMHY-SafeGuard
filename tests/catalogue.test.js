@@ -205,6 +205,43 @@ test("offline startup keeps cached classifications and the last successful times
   assert.equal(storage.data.lastUpdated, lastUpdated);
 });
 
+test("wiki dates only annotate matched links and survive a refresh", async () => {
+  const context = loadModules({ AbortSignal });
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  const day = new Date().toISOString().slice(0, 10);
+  const pill = (url) =>
+    `<a href="https://${url}" target="_blank">Link</a><button type="button" class="new-badge" aria-label="New, added ${day}">`;
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: async (url) =>
+      url.startsWith("https://fmhy.net/")
+        ? {
+            ok: true,
+            text: async () =>
+              pill("new-safe.example/path") + pill("unlisted.example"),
+          }
+        : remote.fetch(url),
+  });
+  await catalogue.initialize();
+  for (let i = 0; i < 2; i++) {
+    await catalogue.refresh();
+    assert.equal(
+      catalogue.getSiteStatus("https://new-safe.example/path").wikiAdded,
+      day,
+    );
+    assert.equal(storage.data.newDomainList["new-safe.example"], day);
+    assert.equal(
+      catalogue.getSiteStatus("https://mirror.example").wikiAdded,
+      undefined,
+    );
+    assert.equal(
+      catalogue.getSiteStatus("https://unlisted.example").isNew,
+      false,
+    );
+  }
+});
+
 function remoteData(context, failedUrl) {
   const calls = [];
   const fetch = async (url) => {
@@ -229,6 +266,32 @@ function remoteData(context, failedUrl) {
   return { calls, fetch };
 }
 
+test("1.4.7 upgrades populate missing guide metadata before the weekly refresh", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(
+    cachedData({
+      updateFrequency: "weekly",
+      userTrustedDomains: ["good.example"],
+      starredSiteCount: 2,
+      superstarCount: 0,
+    }),
+  );
+  const remote = remoteData(context);
+  const start = () =>
+    context.SafeGuard.createCatalogue({
+      storage,
+      fetch: remote.fetch,
+    }).initialize();
+  await start();
+  assert.ok(storage.data.guideMetadata);
+  assert.deepEqual(storage.data.userTrustedDomains, ["good.example"]);
+  assert.equal(storage.data.updateFrequency, "weekly");
+  const requests = remote.calls.length;
+  assert.ok(requests > 0);
+  await start();
+  assert.equal(remote.calls.length, requests);
+});
+
 test("refresh downloads each source once and atomically replaces lists, counts and indexes", async () => {
   const context = loadModules();
   const storage = memoryStorage(cachedData());
@@ -249,7 +312,7 @@ test("refresh downloads each source once and atomically replaces lists, counts a
   ]);
   assert.equal(
     remote.calls.length,
-    context.SafeGuard.config.safeListURLs.length + 4,
+    context.SafeGuard.config.safeListURLs.length + 5,
   );
   assert.equal(new Set(remote.calls).size, remote.calls.length);
   assert.equal(notifications, 1);
@@ -316,20 +379,28 @@ test("a failed storage write cannot publish an in-memory snapshot", async () => 
   );
 });
 
-test("note requests share in-flight work and failed requests can retry", async () => {
-  let requests = 0;
-  const { catalogue } = await setup({}, async () => {
-    requests++;
-    if (requests === 1) throw new Error("Offline");
-    return { ok: true, text: async () => "A note" };
+test("offline notes use one local bundle, never the network", async () => {
+  const ctx = loadModules();
+  let reads = 0;
+  const catalogue = ctx.SafeGuard.createCatalogue({
+    storage: memoryStorage(cachedData()),
+    fetch: async () => {
+      throw Error("Unexpected remote fetch");
+    },
+    loadNotes: async () => {
+      reads++;
+      return require("../src/res/fmhy-notes.json").notes;
+    },
   });
-  await assert.rejects(catalogue.getNoteForSite("https://1337x.to"), /Offline/);
-  const notes = await Promise.all([
-    catalogue.getNoteForSite("https://1337x.to"),
-    catalogue.getNoteForSite("https://1337x.st"),
-  ]);
-  assert.equal(requests, 2);
-  assert.equal(notes[0].note, "A note");
+  await catalogue.initialize();
+  assert.equal(reads, 0);
+  const notes = await Promise.all(
+    ["1337x.to", "1337x.st"].map((host) =>
+      catalogue.getNoteForSite("https://" + host),
+    ),
+  );
+  assert.equal(reads, 1);
+  assert.ok(notes.every((item) => item.note));
   assert.equal(notes[1].slug, "1337x-ranks");
 });
 
@@ -425,4 +496,293 @@ test("new listings expire after the window and bulk list changes are ignored", a
   await second.refresh();
   assert.deepEqual(plain(storage.data.newListings), {});
   assert.deepEqual(plain(storage.data.newDomainList), {});
+});
+test("warm restart reuses compact lists without rewriting them", async () => {
+  const { storage, context } = await setup();
+  storage.writes.length = 0;
+  const catalogue = context.SafeGuard.createCatalogue({ storage });
+  await catalogue.initialize();
+  assert.equal(
+    catalogue.getSiteStatus("https://unsafe.example").status,
+    "unsafe",
+  );
+  assert.ok(
+    !storage.writes.some((x) => x.safeDomainList || x.unsafeDomainList),
+  );
+});
+test("safety changes are visible before optional wiki dates arrive", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  let release, started;
+  const pending = new Promise((resolve) => {
+    release = resolve;
+  });
+  const waiting = new Promise((resolve) => {
+    started = resolve;
+  });
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: (url) => {
+      if (!url.startsWith("https://fmhy.net/")) return remote.fetch(url);
+      started();
+      return pending;
+    },
+  });
+  await catalogue.initialize();
+  const done = catalogue.refresh();
+  await waiting;
+  const status = catalogue.getSiteStatus("https://new-unsafe.example").status;
+  release({ ok: false });
+  await done;
+  assert.equal(status, "unsafe");
+});
+test("unchanged refresh skips catalogue writes but still picks up changed reasons", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  let changed = false;
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: (url) =>
+      changed && url === context.SafeGuard.config.unsafeReasonsURL
+        ? { ok: true, text: async () => '{"new-unsafe.example":"Updated"}' }
+        : remote.fetch(url),
+  });
+  await catalogue.initialize();
+  await catalogue.refresh();
+  storage.writes.length = 0;
+  await catalogue.refresh();
+  assert.ok(storage.writes.some((write) => write.lastUpdated));
+  assert.ok(
+    !storage.writes.some(
+      (write) => write.safeSiteList || write.fmhyResourceMap,
+    ),
+  );
+  changed = true;
+  await catalogue.refresh();
+  assert.equal(storage.data.unsafeReasons["new-unsafe.example"], "Updated");
+});
+test("guide revalidation skips unchanged bodies across restarts and invalidates changed or absent tags", async () => {
+  const context = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  const guides = context.SafeGuard.config.safeListURLs;
+  let reads = 0,
+    tag = "v1";
+  const make = () =>
+    context.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url, options) => {
+        const response = await remote.fetch(url);
+        if (!guides.includes(url)) return response;
+        return {
+          ...response,
+          headers: { get: () => (url === guides[0] ? tag : "stable") },
+          text: async () => {
+            reads++;
+            return (
+              (await response.text()) +
+              (tag === "v2" ? "\n* [Extra](https://extra.example)" : "")
+            );
+          },
+        };
+      },
+    });
+  const first = make();
+  await first.initialize();
+  await first.refresh();
+  assert.equal(reads, guides.length);
+  const second = make();
+  await second.initialize();
+  reads = 0;
+  await second.refresh();
+  assert.equal(reads, 0);
+  assert.equal(
+    second.getSiteStatus("https://new-safe.example/path").status,
+    "starred",
+  );
+  tag = "v2";
+  await second.refresh();
+  assert.equal(second.getSiteStatus("https://extra.example").status, "safe");
+  tag = null;
+  await second.refresh();
+  assert.equal(second.getSiteStatus("https://extra.example").status, "no_data");
+});
+test("guide metadata follows the primary resource, persists, updates, and fetches notes only on demand", async () => {
+  const ctx = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(ctx);
+  let notes = 0;
+  let guide = [
+    "* [Example](https://site.example/) - Archive / PW: `demo` / [Mirror](https://mirror.example/) / [Note](https://github.com/fmhy/edit/blob/main/docs/.vitepress/notes/demo-note.md)",
+    "* [Join](https://join.example/) - Invite Code: `hello`",
+    "* [File](https://rentry.co/collection#one) - PW: sample",
+    "* [Other](https://rentry.co/collection#two) - No password",
+    "* [Fake](https://fake.example/) - [Note](https://evil.example/docs/.vitepress/notes/other.md)",
+    "* [One](https://one.example/) or [Two](https://two.example/) - PW: `ambiguous`",
+    "* [Mix](https://mix.example/) - PW: `first`",
+    "* [Mix](https://mix.example/) - PW: `second`",
+  ].join("\n");
+  const make = () =>
+    ctx.SafeGuard.createCatalogue({
+      storage,
+      loadNotes: async () => {
+        notes++;
+        return { "demo-note": "A note" };
+      },
+      fetch: async (url) => {
+        if (ctx.SafeGuard.config.safeListURLs.includes(url))
+          return { ok: true, text: async () => guide };
+        return remote.fetch(url);
+      },
+    });
+  let cat = make();
+  await cat.initialize();
+  await cat.refresh();
+  cat = make();
+  await cat.initialize();
+  assert.equal(notes, 0);
+  assert.equal(cat.getSiteStatus("https://site.example/file").password, "demo");
+  assert.equal(cat.getSiteStatus("https://join.example").inviteCode, "hello");
+  assert.equal(
+    cat.getSiteStatus("https://rentry.co/collection#one").password,
+    "sample",
+  );
+  for (const host of [
+    "mirror.example",
+    "one.example",
+    "two.example",
+    "mix.example",
+    "sub.site.example",
+    "rentry.co/collection#two",
+  ])
+    assert.equal(cat.getSiteStatus("https://" + host).password, null, host);
+  assert.equal((await cat.getNoteForSite("https://fake.example")).note, null);
+  assert.equal(notes, 0);
+  for (let i = 0; i < 2; i++)
+    assert.equal(
+      (await cat.getNoteForSite("https://site.example")).note,
+      "A note",
+    );
+  assert.equal(notes, 1);
+  guide = "* [Example](https://site.example/) - Archive";
+  await cat.refresh();
+  assert.equal(cat.getSiteStatus("https://site.example").password, null);
+  assert.equal((await cat.getNoteForSite("https://site.example")).note, null);
+});
+test("removed listings are local, expire, respect exact identity, and never override warnings", async () => {
+  const ctx = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(ctx);
+  let state = "present";
+  const make = () =>
+    ctx.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url) => {
+        if (!ctx.SafeGuard.config.safeListURLs.includes(url))
+          return remote.fetch(url);
+        if (state === "offline") throw Error("offline");
+        const extra =
+          state === "present"
+            ? "\n* [Gone](https://gone.example/)\n* [Repo](https://github.com/test/project)\n* [Risk](https://new-unsafe.example/)"
+            : "";
+        return {
+          ok: true,
+          text: async () => "# Tools\n* [Keep](https://keep.example/)" + extra,
+        };
+      },
+    });
+  let cat = make();
+  await cat.initialize();
+  await cat.refresh();
+  state = "offline";
+  await assert.rejects(cat.refresh());
+  assert.equal(cat.getSiteStatus("https://gone.example").status, "safe");
+  state = "gone";
+  await cat.refresh();
+  cat = make();
+  await cat.initialize();
+  const status = (url) => cat.getSiteStatus("https://" + url);
+  assert.equal(status("gone.example/file").recentlyRemoved, true);
+  assert.equal(status("gone.example").status, "no_data");
+  assert.equal(status("github.com/test/project").recentlyRemoved, true);
+  assert.ok(!status("github.com/test/other").recentlyRemoved);
+  assert.ok(!status("new-unsafe.example").recentlyRemoved);
+  assert.equal(status("new-unsafe.example").status, "unsafe");
+  storage.data.removedListings["https://gone.example"] =
+    Date.now() - 31 * 86400000;
+  cat = make();
+  await cat.initialize();
+  assert.ok(!status("gone.example").recentlyRemoved);
+  state = "present";
+  await cat.refresh();
+  assert.ok(!status("github.com/test/project").recentlyRemoved);
+  assert.equal(status("github.com/test/project").status, "safe");
+});
+test("guide details survive a restart without decorating neighbouring resources", async () => {
+  const ctx = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(ctx);
+  const make = () =>
+    ctx.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url) =>
+        ctx.SafeGuard.config.safeListURLs.includes(url)
+          ? {
+              ok: true,
+              text: async () =>
+                "# ► Streaming Sites\n* 🌟 **[Sample](https://shine.example/)** - 4K / Dual Audio / External Subs / Ad-Toggle / [Chat](https://chat.example/)\n* [Other](https://plain.example/)",
+            }
+          : remote.fetch(url),
+    });
+  let cat = make();
+  await cat.initialize();
+  await cat.refresh();
+  cat = make();
+  await cat.initialize();
+  const result = cat.getSiteStatus("https://shine.example/other");
+  assert.equal(result.status, "starred");
+  assert.equal(result.glowingStar, true);
+  assert.equal(storage.data.superstarCount, 1);
+  assert.equal(storage.data.starredSiteCount, 1);
+  assert.match(result.guideLabel, /Streaming Sites/);
+  assert.match(result.fmhyUrl, /#streaming-sites$/);
+  assert.ok(result.guideTags.includes("4K"));
+  assert.ok(!cat.getSiteStatus("https://chat.example").glowingStar);
+  assert.ok(!cat.getSiteStatus("https://plain.example").guideTags?.length);
+});
+test("corrected wiki dates replace cached listing and domain dates without new links", async () => {
+  const context = loadModules({ AbortSignal });
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  let day;
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: async (url) =>
+      url.startsWith("https://fmhy.net/")
+        ? {
+            ok: true,
+            text: async () =>
+              `<a href="https://example.org/">Example</a><button class="new-badge" aria-label="New, added ${day}">`,
+          }
+        : context.SafeGuard.config.safeListURLs.includes(url)
+          ? {
+              ok: true,
+              text: async () => "## Tools\n* [Example](https://example.org/)",
+            }
+          : remote.fetch(url),
+  });
+  await catalogue.initialize();
+  for (const age of [2, 1, 3, 10]) {
+    day = new Date(Date.now() - age * 86400000).toISOString().slice(0, 10);
+    await catalogue.refresh();
+    const result = catalogue.getSiteStatus("https://example.org/");
+    assert.equal(result.wikiAdded, age < 7 ? day : undefined);
+    assert.equal(result.isNew, age < 7);
+    assert.equal(
+      storage.data.newDomainList["example.org"],
+      age < 7 ? day : undefined,
+    );
+  }
 });

@@ -1,264 +1,578 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="settingsTitle">FMHY SafeGuard - Settings</title>
+    <link rel="icon" type="image/x-icon" href="../res/ext_icon_144.png" />
+    <link rel="stylesheet" href="settings-page.css" />
+    <script src="../js/seasonal-theme.js"></script>
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="settingsTitle">FMHY SafeGuard - Settings</title>
-  <link rel="icon" type="image/x-icon" href="../res/ext_icon_144.png" />
-  <link rel="stylesheet" href="settings-page.css">
-  <script src="../js/seasonal-theme.js"></script>
-</head>
-
-<body class="settings-page" data-seasonal-icons="4">
-  <div class="container">
-    <h1 class="title" data-i18n="settingsTitle">FMHY SafeGuard Settings</h1>
-
-    <div class="settings-card">
-      <!-- Filterlist Stats -->
-      <div class="settings-section">
-        <div class="section-header">
-          <div class="section-title" data-i18n="filterlistStatistics">Filterlist Statistics</div>
-          <div class="last-updated">
-            <span data-i18n="lastUpdated">Last Updated:</span> <span id="lastUpdated">Today at 2:56:48 PM</span>
-          </div>
-        </div>
-
-        <div class="stats-container">
-          <div class="stat-card">
-            <div class="stat-label" data-i18n="unsafeSites">Unsafe Sites</div>
-            <div class="stat-value" id="unsafeFilterCount">266</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label" data-i18n="potentiallyUnsafeSites">Potentially Unsafe Sites</div>
-            <div class="stat-value" id="potentiallyUnsafeFilterCount">46</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label" data-i18n="safeSites">Safe Sites</div>
-            <div class="stat-value" id="safeSiteCount">21901</div>
-          </div>
-        </div>
-
-        <div class="update-row">
-          <div class="update-status" id="updateStatus">
-            <svg class="update-icon" viewBox="0 0 24 24" width="16" height="16">
-              <path fill="currentColor"
-                d="M12 4V2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12H20C20 16.418 16.418 20 12 20C7.582 20 4 16.418 4 12C4 7.582 7.582 4 12 4Z" />
+  <body class="settings-page" data-seasonal-icons="4">
+    <header>
+      <div class="brand">
+        <img src="../res/ext_icon_144.png" alt="" />
+        FMHY SafeGuard
+        <span id="versionNumber"></span>
+      </div>
+      <div class="themes">
+        <button
+          id="themeTrigger"
+          aria-controls="themeChoices"
+          aria-expanded="false"
+          disabled
+        ></button>
+        <div id="themeChoices" hidden>
+          <button data-mode="system">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M12 18v3m-4 0h8" />
             </svg>
-            Next update scheduled for: Checking...
-          </div>
-          <button id="updateNowBtn" class="update-now-btn">
-            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span data-i18n="updateNow">Update Now</span>
+            <span data-i18n="themeSystem"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+          <button data-mode="light">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg>
+            <span data-i18n="themeLight"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+          <button data-mode="dark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z" />
+            </svg>
+            <span data-i18n="themeDark"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
+          </button>
+          <button data-mode="amoled">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="black" />
+              <circle
+                cx="12"
+                cy="12"
+                r="5.5"
+                fill="currentColor"
+                stroke="none"
+              />
+            </svg>
+            <span data-i18n="amoled"></span>
+            <svg class="check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4 10-10" />
+            </svg>
           </button>
         </div>
       </div>
-
-      <!-- Appearance -->
-      <div class="settings-section">
-        <div class="settings-grid">
-          <div>
-            <h2 class="section-title" data-i18n="theme">Theme</h2>
-            <p class="section-description" data-i18n="themeDescription">
-              Choose your preferred appearance mode
-            </p>
-          </div>
-          <div class="select-wrapper">
-            <select id="themeSelect">
-              <option value="system" data-i18n="systemDefault">System Default</option>
-              <option value="dark" data-i18n="darkMode">Dark Mode</option>
-              <option value="amoled" data-i18n="amoled">AMOLED</option>
-              <option value="light" data-i18n="lightMode">Light Mode</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Language Settings -->
-      <div class="settings-section">
-        <div class="settings-grid">
-          <div>
-            <h2 class="section-title" data-i18n="language">Language</h2>
-            <p class="section-description" data-i18n="languageDescription">
-              Choose your preferred language
-            </p>
-          </div>
-          <div class="select-wrapper">
-            <select id="languageSelect">
-              <option value="auto" data-i18n="autoDetect">Auto-detect</option>
-              <option value="en">English</option>
-              <option value="es">Español</option>
-              <option value="ru">Русский</option>
-              <option value="de">Deutsch</option>
-              <option value="pt">Português</option>
-              <option value="fr">Français</option>
-              <option value="ja">日本語</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Security Settings -->
-      <div class="settings-section">
-        <div class="settings-grid">
-          <div>
-            <h2 class="section-title" data-i18n="warningPage">Warning Page</h2>
-            <p class="section-description" data-i18n="warningPageDescription">
-              Show warning page for unsafe sites
-            </p>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="warningToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Link Highlighting Settings -->
-      <div class="settings-section">
-        <h2 class="section-title" data-i18n="linkHighlighting">Link Highlighting</h2>
-        <p class="section-description" data-i18n="linkHighlightingDescription">
-          Visually highlight safe and unsafe links in web pages
+    </header>
+    <main>
+      <nav>
+        <small data-i18n="sectionMenu"></small>
+        <button id="nav-overview" data-target="overview">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z" />
+          </svg>
+          <span data-i18n="overview"></span>
+        </button>
+        <button id="nav-general" data-target="general">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 6h5m4 0h9M3 18h9m4 0h5M8 4h4v4H8zM12 16h4v4h-4z" />
+          </svg>
+          <span data-i18n="general"></span>
+        </button>
+        <button id="nav-protection" data-target="protection">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6z M8 12l3 3 5-6" />
+          </svg>
+          <span data-i18n="protection"></span>
+        </button>
+        <button id="nav-linkHighlighting" data-target="linkHighlighting">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M10 14a5 5 0 010-7l3-3a5 5 0 017 7l-3 3M14 10a5 5 0 010 7l-3 3a5 5 0 01-7-7l3-3"
+            />
+          </svg>
+          <span data-i18n="linkHighlighting"></span>
+        </button>
+        <button id="nav-popupAppearance" data-target="popupAppearance">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 4h18v16H3z M3 9h18M6 6.5h.1M9 6.5h.1" />
+          </svg>
+          <span data-i18n="popupAppearance"></span>
+        </button>
+        <button id="nav-myDomains" data-target="myDomains">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M2 12a10 10 0 1020 0 10 10 0 10-20 0 M2 12h20M12 2q-9 10 0 20 9-10 0-20"
+            />
+          </svg>
+          <span data-i18n="myDomains"></span>
+        </button>
+        <p>
+          <span data-i18n="poweredBy"></span>
+          <a
+            href="https://github.com/fmhy/FMHYFilterlist"
+            target="_blank"
+            rel="noopener"
+            data-i18n="fmhyFilterlist"
+          ></a>
         </p>
-
-        <div class="settings-grid" style="margin-top: 10px;">
-          <div>
-            <p class="section-description" style="margin: 0;" data-i18n="highlightSafeLinks">
-              Highlight safe links (green)
-            </p>
+      </nav>
+      <article>
+        <select id="section" aria-labelledby="menuLabel">
+          <option value="overview" data-i18n="overview"></option>
+          <option value="general" data-i18n="general"></option>
+          <option value="protection" data-i18n="protection"></option>
+          <option
+            value="linkHighlighting"
+            data-i18n="linkHighlighting"
+          ></option>
+          <option value="popupAppearance" data-i18n="popupAppearance"></option>
+          <option value="myDomains" data-i18n="myDomains"></option>
+        </select>
+        <span hidden id="menuLabel" data-i18n="sectionMenu"></span>
+        <section id="overview" hidden>
+          <h1 data-i18n="overview"></h1>
+          <div class="stathead">
+            <h2 data-i18n="filterlistStatistics"></h2>
+            <div class="when">
+              <span data-i18n="lastUpdated"></span>
+              <span id="lastUpdated"></span>
+            </div>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="highlightTrustedToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-grid" style="margin-top: 15px;">
-          <div>
-            <p class="section-description" style="margin: 0;" data-i18n="highlightUnsafeLinks">
-              Highlight unsafe links (red)
-            </p>
+          <div class="cards">
+            <div>
+              <span data-i18n="unsafeSites"></span>
+              <b id="unsafeFilterCount">…</b>
+            </div>
+            <div>
+              <span data-i18n="potentiallyUnsafeSites"></span>
+              <b id="potentiallyUnsafeFilterCount">…</b>
+            </div>
+            <div>
+              <span data-i18n="safeSites"></span>
+              <b id="safeSiteCount">…</b>
+            </div>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="highlightUntrustedToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-grid" style="margin-top: 15px;">
-          <div>
-            <p class="section-description" style="margin: 0;" data-i18n="showWarningBanners">
-              Show warning banners next to unsafe links
-            </p>
+          <div class="syncrow">
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l4 2" />
+              </svg>
+              <span data-i18n="nextCheck"></span>
+              <span id="updateStatus"></span>
+            </div>
+            <button id="updateNowBtn">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
+              </svg>
+              <span data-i18n="updateNow"></span>
+            </button>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="showWarningBannersToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-grid" style="margin-top: 15px;">
-          <div>
-            <p class="section-description" style="margin: 0;" data-i18n="showNewBadges">
-              Show NEW badges on sites added to FMHY in the last 7 days
-            </p>
+          <h2 data-i18n="recommendations"></h2>
+          <div class="supp">
+            <div>
+              <img alt="" src="../res/icons/starred.png" />
+              <span>
+                <small data-i18n="starredTotal"></small>
+                <b id="starredSiteCount">…</b>
+              </span>
+            </div>
+            <div>
+              <img alt="" src="../res/icons/glowing.png" />
+              <span>
+                <small data-i18n="superstarTotal"></small>
+                <b id="superstarCount">…</b>
+              </span>
+            </div>
+            <div>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5" />
+              </svg>
+              <span>
+                <small data-i18n="recentTotal"></small>
+                <b id="recentCount">…</b>
+              </span>
+            </div>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="showNewBadgesToggle" checked />
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-grid" style="margin-top: 15px;">
-          <div>
-            <p class="section-description" style="margin: 0;" data-i18n="safeLinkColor">
-              Safe link color
-            </p>
+          <p class="fine" data-i18n="recommendationInfo"></p>
+        </section>
+        <section id="general" hidden>
+          <h1 data-i18n="general"></h1>
+          <h2 data-i18n="theme"></h2>
+          <div class="themeChoice">
+            <button data-mode="system">
+              <span class="mini system"></span>
+              <span data-i18n="themeSystem"></span>
+            </button>
+            <button data-mode="light">
+              <span class="mini light"></span>
+              <span data-i18n="themeLight"></span>
+            </button>
+            <button data-mode="dark">
+              <span class="mini dark"></span>
+              <span data-i18n="themeDark"></span>
+            </button>
+            <button data-mode="amoled">
+              <span class="mini amoled"></span>
+              <span data-i18n="amoled"></span>
+            </button>
           </div>
-          <input type="color" id="trustedColor" value="#32cd32"
-            style="width: 50px; height: 30px; border: none; border-radius: 4px;">
-        </div>
-
-        <div class="settings-grid" style="margin-top: 15px;">
-          <div>
-            <p class="section-description" style="margin: 0;" data-i18n="unsafeLinkColor">
-              Unsafe link color
-            </p>
+          <select hidden id="themeSelect">
+            <option value="system" data-i18n="themeSystem"></option>
+            <option value="light" data-i18n="themeLight"></option>
+            <option value="dark" data-i18n="themeDark"></option>
+            <option value="amoled" data-i18n="amoled"></option>
+          </select>
+          <div class="single">
+            <label class="row">
+              <span>
+                <b data-i18n="language"></b>
+                <span class="sub" data-i18n="languageDescription"></span>
+              </span>
+              <select id="languageSelect">
+                <option value="auto" data-i18n="autoDetect">Auto-detect</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="ru">Русский</option>
+                <option value="de">Deutsch</option>
+                <option value="pt">Português</option>
+                <option value="fr">Français</option>
+                <option value="ja">日本語</option>
+              </select>
+            </label>
+            <label class="row">
+              <span>
+                <b data-i18n="autoUpdateFilterlist"></b>
+                <span class="sub" data-i18n="autoUpdateDescription"></span>
+              </span>
+              <select id="updateFrequency">
+                <option value="daily" data-i18n="daily">Daily</option>
+                <option value="weekly" data-i18n="weekly">Weekly</option>
+                <option value="monthly" data-i18n="monthly">Monthly</option>
+              </select>
+            </label>
+            <div class="schedule">
+              <span data-i18n="nextCheck"></span>
+              ·
+              <span id="generalNext"></span>
+            </div>
           </div>
-          <input type="color" id="untrustedColor" value="#ff4444"
-            style="width: 50px; height: 30px; border: none; border-radius: 4px;">
-        </div>
-      </div>
-
-      <!-- Auto-Update Settings -->
-      <div class="settings-section">
-        <div class="settings-grid">
-          <div>
-            <h2 class="section-title" data-i18n="autoUpdateFilterlist">Auto-Update Filterlist</h2>
-            <p class="section-description" data-i18n="autoUpdateDescription">
-              Automatically update security filters
-            </p>
+        </section>
+        <section id="protection" hidden>
+          <h1 data-i18n="protection"></h1>
+          <div class="single">
+            <label class="row">
+              <span>
+                <b data-i18n="warningPage"></b>
+                <span class="sub" data-i18n="warningPageDescription"></span>
+              </span>
+              <input id="warningToggle" type="checkbox" role="switch" />
+            </label>
+            <h2 data-i18n="livePreview"></h2>
+            <div class="warningFrame">
+              <small data-i18n="sampleOnly"></small>
+              <div id="warningExample">
+                <img src="../res/icons/unsafe.png" width="46" alt="" />
+                <b>mirror.example</b>
+                <div data-i18n-html="warningText"></div>
+                <div data-i18n="warningRecommendation"></div>
+                <div class="exampleReason">
+                  <strong data-i18n="reason"></strong>
+                  :
+                  <span data-i18n="exampleReason"></span>
+                </div>
+                <div class="exampleActions">
+                  <span data-i18n="goBack"></span>
+                  <span data-i18n="proceedAnyway"></span>
+                </div>
+              </div>
+              <p id="warningOff" data-i18n="warningOff"></p>
+            </div>
+            <p data-i18n="alwaysVisible"></p>
           </div>
-          <div class="select-wrapper">
-            <select id="updateFrequency">
-              <option value="daily" data-i18n="daily">Daily</option>
-              <option value="weekly" data-i18n="weekly">Weekly</option>
-              <option value="monthly" data-i18n="monthly">Monthly</option>
+        </section>
+        <section id="linkHighlighting" hidden>
+          <h1 data-i18n="linkHighlighting"></h1>
+          <p data-i18n="linkHighlightingDescription"></p>
+          <div class="single">
+            <label class="row">
+              <span><b data-i18n="highlightSafeLinks"></b></span>
+              <input
+                id="highlightTrustedToggle"
+                type="checkbox"
+                role="switch"
+              />
+            </label>
+            <label class="row">
+              <span><b data-i18n="highlightUnsafeLinks"></b></span>
+              <input
+                id="highlightUntrustedToggle"
+                type="checkbox"
+                role="switch"
+              />
+            </label>
+            <label class="row">
+              <span><b data-i18n="showWarningBanners"></b></span>
+              <input
+                id="showWarningBannersToggle"
+                type="checkbox"
+                role="switch"
+              />
+            </label>
+            <div class="row colorRow">
+              <label for="trustedColor" data-i18n="safeLinkColor"></label>
+              <input type="color" class="swatch" id="trustedColor" />
+              <button id="resetTrusted" data-i18n="resetColor"></button>
+            </div>
+            <div class="row colorRow">
+              <label for="untrustedColor" data-i18n="unsafeLinkColor"></label>
+              <input type="color" class="swatch" id="untrustedColor" />
+              <button id="resetUntrusted" data-i18n="resetColor"></button>
+            </div>
+            <h2 data-i18n="exampleResults"></h2>
+            <div class="result">
+              library.example
+              <span id="safeMark" data-i18n="sampleSafeTitle"></span>
+            </div>
+            <div class="result">
+              mirror.example
+              <span id="unsafeMark" data-i18n="sampleUnsafeTitle"></span>
+            </div>
+          </div>
+        </section>
+        <section id="popupAppearance" hidden>
+          <h1 data-i18n="popupAppearance"></h1>
+          <p data-i18n="appearanceHint"></p>
+          <div class="grid">
+            <div>
+              <label class="row">
+                <span>
+                  <b data-i18n="newLabel"></b>
+                  <span class="sub" data-i18n="showNewBadges"></span>
+                </span>
+                <input id="showNewBadgesToggle" type="checkbox" role="switch" />
+              </label>
+              <label class="row">
+                <span>
+                  <b data-i18n="showCategories"></b>
+                  <span class="sub" data-i18n="guideHint"></span>
+                </span>
+                <input
+                  id="showCategoriesToggle"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+              <label class="row">
+                <span>
+                  <b data-i18n="showFeatureTags"></b>
+                  <span class="sub" data-i18n="tagsHint"></span>
+                </span>
+                <input
+                  id="showFeatureTagsToggle"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+              <label class="row">
+                <span>
+                  <b data-i18n="showNotes"></b>
+                  <span class="sub" data-i18n="notesHint"></span>
+                </span>
+                <input id="showNotesToggle" type="checkbox" role="switch" />
+              </label>
+              <label class="row">
+                <span>
+                  <b data-i18n="showPasswords"></b>
+                  <span class="sub" data-i18n="passwordHint"></span>
+                </span>
+                <input id="showPasswordsToggle" type="checkbox" role="switch" />
+              </label>
+              <label class="row">
+                <span>
+                  <b data-i18n="showInviteCodes"></b>
+                  <span class="sub" data-i18n="inviteHint"></span>
+                </span>
+                <input
+                  id="showInviteCodesToggle"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+              <label class="row">
+                <span>
+                  <b data-i18n="showRecentRemovals"></b>
+                  <span class="sub" data-i18n="removedHint"></span>
+                </span>
+                <input
+                  id="showRecentRemovalsToggle"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+              <p data-i18n="alwaysVisible"></p>
+            </div>
+            <aside class="stage">
+              <label class="line">
+                <span class="cap" data-i18n="livePreview"></span>
+                <select id="example">
+                  <option
+                    value="streaming"
+                    data-i18n="exampleStreaming"
+                  ></option>
+                  <option value="archive" data-i18n="exampleArchive"></option>
+                  <option
+                    value="community"
+                    data-i18n="exampleCommunity"
+                  ></option>
+                  <option value="removed" data-i18n="exampleRemoved"></option>
+                </select>
+              </label>
+              <div class="canvas">
+                <div class="popup" aria-live="polite">
+                  <div class="word">FMHY SafeGuard</div>
+                  <img id="previewIcon" alt="" />
+                  <div id="verdict"></div>
+                  <span class="pill" id="newSample" data-i18n="newBadge"></span>
+                  <div class="link" id="categorySample"></div>
+                  <div id="tags" class="tags">
+                    <span>4K</span>
+                    <span data-i18n="tagDualAudio"></span>
+                    <span data-i18n="tagExternalSubs"></span>
+                    <span data-i18n="tagAdToggle"></span>
+                  </div>
+                  <div class="note" id="passwordSample">
+                    <div id="password-container">
+                      <b data-i18n="password"></b>
+                      <button id="password-content">
+                        <span id="password-text"></span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <rect x="8" y="8" width="13" height="13" rx="2" />
+                          <path d="M16 5V3H3v13h2" />
+                        </svg>
+                        <span class="copyLabel" data-i18n="copyValue"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="note"
+                    id="noteSample"
+                    data-i18n="previewNote"
+                  ></div>
+                  <div class="note" id="inviteSample">
+                    <div id="invite-code-container">
+                      <b data-i18n="inviteCode"></b>
+                      <button id="invite-code-content">
+                        <span id="invite-code-text"></span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <rect x="8" y="8" width="13" height="13" rx="2" />
+                          <path d="M16 5V3H3v13h2" />
+                        </svg>
+                        <span class="copyLabel" data-i18n="copyValue"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <footer>
+                    <span data-i18n="poweredBy"></span>
+                    FMHY Filterlist
+                  </footer>
+                </div>
+              </div>
+              <small class="hint" data-i18n="exampleOnly"></small>
+            </aside>
+          </div>
+        </section>
+        <section id="myDomains" hidden>
+          <h1 data-i18n="myDomains"></h1>
+          <p data-i18n="domainManagementDescription"></p>
+          <span hidden id="domainNameLabel" data-i18n="domainName"></span>
+          <span hidden id="ratingLabel" data-i18n="domainRating"></span>
+          <form class="row" id="domainForm">
+            <input
+              type="text"
+              id="domain"
+              aria-labelledby="domainNameLabel"
+              placeholder="example.org"
+              required
+            />
+            <select id="rating" aria-labelledby="ratingLabel">
+              <option value="trustedDomains" data-i18n="trustedLabel"></option>
+              <option
+                value="untrustedDomains"
+                data-i18n="untrustedLabel"
+              ></option>
+            </select>
+            <button
+              class="primary"
+              id="addDomain"
+              data-i18n="addDomain"
+            ></button>
+          </form>
+          <p id="domainCounts"></p>
+          <div class="domainTools">
+            <label>
+              <span data-i18n="domainSearch"></span>
+              <input type="search" id="domainSearch" />
+            </label>
+            <select id="domainFilter" aria-labelledby="ratingLabel">
+              <option value="all" data-i18n="allDomains"></option>
+              <option value="trustedDomains" data-i18n="trustedLabel"></option>
+              <option
+                value="untrustedDomains"
+                data-i18n="untrustedLabel"
+              ></option>
             </select>
           </div>
-        </div>
-      </div>
-
-      <!-- Domain Management -->
-      <div class="settings-section">
-        <h2 class="section-title" data-i18n="domainManagement">Domain Management</h2>
-        <p class="section-description" data-i18n="domainManagementDescription">
-          Manually add domains to safe or unsafe lists
-        </p>
-
-        <div style="display: flex; gap: 20px; margin-top: 15px;">
-          <div style="flex: 1;">
-            <p class="section-description" style="margin-bottom: 5px; font-weight: bold;" data-i18n="safeDomains">
-              Safe Domains (one per line)
-            </p>
-            <textarea id="trustedDomains" rows="6"
-              style="width: 100%; background: rgba(255, 255, 255, 0.05); color: var(--text-primary); border: 1px solid var(--section-border); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 14px;"></textarea>
-          </div>
-
-          <div style="flex: 1;">
-            <p class="section-description" style="margin-bottom: 5px; font-weight: bold;" data-i18n="unsafeDomains">
-              Unsafe Domains (one per line)
-            </p>
-            <textarea id="untrustedDomains" rows="6"
-              style="width: 100%; background: rgba(255, 255, 255, 0.05); color: var(--text-primary); border: 1px solid var(--section-border); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 14px;"></textarea>
-          </div>
-        </div>
-      </div>
+          <div id="domainFeedback" role="alert" tabindex="-1"></div>
+          <div id="domainList"></div>
+          <button
+            hidden
+            type="button"
+            id="moreDomains"
+            aria-controls="domainList"
+            data-i18n="moreDomains"
+          ></button>
+          <details>
+            <summary data-i18n="editList"></summary>
+            <label>
+              <span data-i18n="safeDomains"></span>
+              <textarea id="trustedDomains" rows="6"></textarea>
+            </label>
+            <label>
+              <span data-i18n="unsafeDomains"></span>
+              <textarea id="untrustedDomains" rows="6"></textarea>
+            </label>
+          </details>
+        </section>
+      </article>
+    </main>
+    <div class="save">
+      <span id="notification" role="status"></span>
+      <button
+        class="primary"
+        id="saveSettings"
+        data-i18n="saveSettings"
+        disabled
+      ></button>
     </div>
-
-    <!-- Save Button Section -->
-    <div style="text-align: center; margin-top: 20px;">
-      <button id="saveSettings" class="btn" data-i18n="saveSettings">
-        Save Settings
-      </button>
-    </div>
-
-    <div id="notification" class="notification" style="display: none"></div>
-
-    <div class="footer">
-      <p><span data-i18n="extensionName">FMHY SafeGuard</span> <span id="versionNumber"></span></p>
-      <p>
-        <span data-i18n="poweredBy">Powered by</span>
-        <a href="https://github.com/fmhy/FMHYFilterlist" target="_blank" data-i18n="fmhyFilterlist">FMHY Filterlist</a>
-      </p>
-    </div>
-  </div>
-
-  <script src="../js/config.js"></script>
-  <script src="../js/settings.js"></script>
-  <script src="../js/page-ui.js"></script>
-  <script src="../js/i18n.js"></script>
-  <script src="settings-page.js"></script>
-</body>
-
+    <script src="../js/config.js"></script>
+    <script src="../js/settings.js"></script>
+    <script src="../js/page-ui.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/domain-editor.js"></script>
+    <script src="../js/link-renderer.js"></script>
+    <script src="settings-page.js"></script>
+  </body>
 </html>

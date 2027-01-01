@@ -16,6 +16,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     highlightUntrusted: ["highlightUntrustedToggle", "checked"],
     showWarningBanners: ["showWarningBannersToggle", "checked"],
     showNewBadges: ["showNewBadgesToggle", "checked"],
+    showCategories: ["showCategoriesToggle", "checked"],
+    showFeatureTags: ["showFeatureTagsToggle", "checked"],
+    showNotes: ["showNotesToggle", "checked"],
+    showPasswords: ["showPasswordsToggle", "checked"],
+    showInviteCodes: ["showInviteCodesToggle", "checked"],
+    showRecentRemovals: ["showRecentRemovalsToggle", "checked"],
     trustedColor: ["trustedColor", "value"],
     untrustedColor: ["untrustedColor", "value"],
     userTrustedDomains: ["trustedDomains", "value"],
@@ -27,9 +33,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function showNotification(message, isError = false) {
     notification.textContent = message;
-    notification.style.background = isError
-      ? "linear-gradient(120deg, #ff6b6b, #ff8787)"
-      : "linear-gradient(120deg, var(--accent-purple), var(--accent-blue))";
+    notification.classList.toggle("bad", isError);
     notification.classList.add("show");
     clearTimeout(notificationTimer);
     notificationTimer = setTimeout(
@@ -38,72 +42,286 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
   }
 
+  const tr = window.i18n.getMessage;
+  const section = element("section");
+  let domainsPending = false;
+  function navigate(id) {
+    for (const panel of document.querySelectorAll("article section"))
+      panel.hidden = panel.id !== id;
+    for (const button of document.querySelectorAll("nav button")) {
+      const active = button.dataset.target === id;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-current", active ? "page" : "false");
+    }
+    section.value = id;
+    if (id === "myDomains" && domainsPending) {
+      renderList();
+      domainsPending = false;
+    }
+  }
+  for (const button of document.querySelectorAll("[data-target]"))
+    button.onclick = () => navigate(button.dataset.target);
+  section.onchange = () => navigate(section.value);
+  navigate("overview");
+  const theme = element("themeSelect");
+  const trigger = element("themeTrigger");
+  const choices = element("themeChoices");
+  const picker = trigger.parentElement;
+  function toggleChoices(open) {
+    choices.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) choices.querySelector(".active").focus();
+  }
+  trigger.onclick = () => toggleChoices(choices.hidden);
+  for (const event of ["click", "focusin"])
+    document.addEventListener(event, (e) => {
+      if (!choices.hidden && !picker.contains(e.target)) toggleChoices(false);
+    });
+  picker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !choices.hidden) {
+      toggleChoices(false);
+      trigger.focus();
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    if (choices.hidden) {
+      toggleChoices(true);
+      return;
+    }
+    const options = [...choices.children];
+    const offset = event.key === "ArrowDown" ? 1 : -1;
+    options[
+      (options.indexOf(document.activeElement) + offset + options.length) %
+        options.length
+    ].focus();
+  });
+  function drawTheme() {
+    if (!theme.value) theme.value = "system";
+    applyTheme(theme.value);
+    for (const button of document.querySelectorAll("[data-mode]")) {
+      const active = button.dataset.mode === theme.value;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    const current = choices.querySelector(".active");
+    trigger.replaceChildren(current.querySelector("svg").cloneNode(true));
+    trigger.title = `${tr("theme")}: ${current.textContent.trim()}`;
+    trigger.setAttribute("aria-label", trigger.title);
+    trigger.disabled = false;
+  }
+  for (const button of document.querySelectorAll("[data-mode]"))
+    button.onclick = () => {
+      if (choices.contains(button)) {
+        toggleChoices(false);
+        trigger.focus();
+      }
+      if (theme.value === button.dataset.mode) return;
+      theme.value = button.dataset.mode;
+      drawTheme();
+      markDirty();
+    };
+  const domainIds = ["trustedDomains", "untrustedDomains"];
+  const { renderList, validate } = SafeGuard.domainEditor.init({
+    element,
+    tr,
+    markDirty,
+  });
+  const previewLinks = SafeGuard.createLinkRenderer(() => ({
+    trustedColor: element("trustedColor").value,
+    untrustedColor: element("untrustedColor").value,
+    unsafeLabel: tr("unsafeBanner"),
+  }));
+  for (const [button, id] of [
+    ["resetTrusted", "trustedColor"],
+    ["resetUntrusted", "untrustedColor"],
+  ]) {
+    element(button).onclick = () => {
+      element(id).value = SafeGuard.settings.defaults[id];
+      element(id).dispatchEvent(new Event("input"));
+    };
+  }
+  SafeGuard.pageUi.showCopyableValue("password", "demo");
+  SafeGuard.pageUi.showCopyableValue("invite-code", "DEMO");
+  const example = element("example");
+  const scenarios = {
+    showNewBadgesToggle: "streaming",
+    showFeatureTagsToggle: "streaming",
+    showNotesToggle: "archive",
+    showPasswordsToggle: "archive",
+    showInviteCodesToggle: "community",
+    showRecentRemovalsToggle: "removed",
+  };
+  const samples = {
+    streaming: ["video.example", "glowing", "Video › Stream Aggregators"],
+    archive: ["archive.example", "safe", "Download › Archives"],
+    community: ["club.example", "safe", "Social › Communities"],
+    removed: ["former.example", "default", ""],
+  };
+  function renderPreview() {
+    const enabled = (id) => element(id + "Toggle").checked;
+    const scenario = example.value;
+    const [host, icon, guide] = samples[scenario];
+    const streaming = scenario === "streaming";
+    const removed = scenario === "removed";
+    const recent = removed && enabled("showRecentRemovals");
+    element("previewIcon").src = `../res/icons/${icon}.png`;
+    const verdict = removed
+      ? recent
+        ? "statusRecentlyRemoved"
+        : "statusNoData"
+      : streaming
+        ? "statusSuperstar"
+        : "statusSafe";
+    window.i18n.renderSanitizedMarkup(element("verdict"), tr(verdict, host));
+    element("categorySample").textContent = removed
+      ? recent
+        ? tr("viewRecentRemovals")
+        : ""
+      : enabled("showCategories")
+        ? `${tr("listedIn")} ${guide}`
+        : tr("viewOnFmhy");
+    element("newSample").hidden = !streaming || !enabled("showNewBadges");
+    element("tags").hidden = !streaming || !enabled("showFeatureTags");
+    element("passwordSample").hidden =
+      scenario !== "archive" || !enabled("showPasswords");
+    element("noteSample").hidden =
+      scenario !== "archive" || !enabled("showNotes");
+    element("inviteSample").hidden =
+      scenario !== "community" || !enabled("showInviteCodes");
+    const safe = element("safeMark"),
+      unsafe = element("unsafeMark");
+    previewLinks.clear(safe);
+    previewLinks.clear(unsafe);
+    if (enabled("highlightTrusted"))
+      previewLinks.highlightLink(safe, "trusted");
+    if (enabled("highlightUntrusted"))
+      previewLinks.highlightLink(unsafe, "untrusted");
+    if (enabled("showWarningBanners"))
+      previewLinks.addWarningBanner(unsafe, tr("exampleReason"));
+    element("warningExample").hidden = !enabled("warning");
+    element("warningOff").hidden = enabled("warning");
+  }
+  example.onchange = renderPreview;
+  let revision = 0;
+  let savedRevision = 0;
+  function markDirty() {
+    revision++;
+    showNotification(tr("unsavedChanges"));
+    clearTimeout(notificationTimer);
+  }
+  window.addEventListener("beforeunload", (event) => {
+    if (revision !== savedRevision) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
+  for (const [id] of Object.values(fields)) {
+    element(id).addEventListener("input", () => {
+      markDirty();
+      if (domainIds.includes(id)) {
+        renderList();
+        return;
+      }
+      if (scenarios[id]) example.value = scenarios[id];
+      if (id === "showCategoriesToggle" && example.value === "removed")
+        example.value = "streaming";
+      renderPreview();
+    });
+  }
+  function redraw() {
+    document.documentElement.lang = window.i18n.getCurrentLanguage();
+    drawTheme();
+    domainsPending = section.value !== "myDomains";
+    if (!domainsPending) renderList();
+    renderPreview();
+    if (revision !== savedRevision) showNotification(tr("unsavedChanges"));
+  }
   function formatDate(value) {
     const date = new Date(value);
-    if (!value || !Number.isFinite(date.getTime())) return "Never";
-    const days = Math.floor(Math.abs(Date.now() - date.getTime()) / 86400000);
-    const time = date.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    if (days === 0) return `Today at ${time}`;
-    if (days === 1) return `Yesterday at ${time}`;
-    return `${date.toLocaleDateString()} ${time}`;
+    return value && Number.isFinite(date.getTime())
+      ? date.toLocaleString(window.i18n.getCurrentLanguage(), {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : tr("noTime");
   }
-
-  function describeNextUpdate(lastUpdated, frequency) {
-    const timestamp = nextUpdateTime(lastUpdated, frequency);
-    if (timestamp === null) return "Not scheduled";
-    const remaining = timestamp - Date.now();
-    if (remaining <= 0) return "Update pending...";
-    const hours = Math.floor(remaining / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    if (!hours) return `in ${minutes} minutes`;
-    if (hours < 24) return `in ${hours}h ${minutes}m`;
-    const days = Math.floor(hours / 24);
-    return days === 1 ? "tomorrow" : `in ${days} days`;
-  }
-
   async function updateNextUpdateStatus() {
     try {
       const data = await browserAPI.storage.local.get([
         "lastUpdated",
         "updateFrequency",
       ]);
-      // Preserve the existing SVG instead of constructing it after every refresh.
-      const icon = updateStatus.querySelector("svg");
-      const text = document.createTextNode(
-        `Next update ${describeNextUpdate(data.lastUpdated, data.updateFrequency)}`,
-      );
-      updateStatus.replaceChildren(...(icon ? [icon, text] : [text]));
-    } catch (error) {
-      console.error("Error reading update schedule:", error);
-      updateStatus.textContent = "Unable to check next update time";
+      const next = nextUpdateTime(data.lastUpdated, data.updateFrequency);
+      updateStatus.textContent =
+        next && next <= Date.now() ? tr("pendingUpdate") : formatDate(next);
+    } catch {
+      updateStatus.textContent = tr("loadError");
+    } finally {
+      element("generalNext").textContent = updateStatus.textContent;
     }
   }
-
-  async function loadFilterlistStats() {
-    const counts = [
-      "unsafeFilterCount",
-      "potentiallyUnsafeFilterCount",
-      "safeSiteCount",
-    ];
+  const countDefaults = {
+    unsafeFilterCount: 0,
+    potentiallyUnsafeFilterCount: 0,
+    safeSiteCount: 0,
+    starredSiteCount: 0,
+    superstarCount: 0,
+  };
+  function displayCount(id, count, animate) {
+    const node = element(id);
+    const value = count.toLocaleString(window.i18n.getCurrentLanguage());
+    if (node.textContent === value && !animate) return;
+    node.textContent = value;
+    if (
+      animate &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      node.animate?.(
+        [
+          { opacity: 0.35, transform: "translateY(4px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 350, easing: "ease-out" },
+      );
+    }
+  }
+  async function loadFilterlistStats(animate = false) {
     try {
       const stats = await browserAPI.storage.local.get({
-        unsafeFilterCount: 0,
-        potentiallyUnsafeFilterCount: 0,
-        safeSiteCount: 0,
+        ...countDefaults,
         lastUpdated: null,
+        newListings: {},
       });
-      for (const key of counts) element(key).textContent = stats[key];
+      for (const key of Object.keys(countDefaults))
+        displayCount(key, stats[key], animate);
+      const now = Date.now();
+      const recent = Object.values(stats.newListings).filter((date) =>
+        SafeGuard.settings.isNewListing(date, now),
+      ).length;
+      displayCount("recentCount", recent, animate);
       element("lastUpdated").textContent = formatDate(stats.lastUpdated);
       await updateNextUpdateStatus();
     } catch (error) {
       console.error("Error loading filter statistics:", error);
-      for (const key of [...counts, "lastUpdated"])
-        element(key).textContent = "Error";
+      for (const key of [
+        ...Object.keys(countDefaults),
+        "recentCount",
+        "lastUpdated",
+      ])
+        element(key).textContent = tr("loadError");
     }
   }
+  // Guide dates can arrive after the initial filterlist update.
+  browserAPI.storage.onChanged.addListener((changes, area) => {
+    if (
+      area === "local" &&
+      ("newListings" in changes ||
+        "lastUpdated" in changes ||
+        "superstarCount" in changes)
+    )
+      loadFilterlistStats();
+  });
 
   async function sendAction(action) {
     const response = await browserAPI.runtime.sendMessage({ action });
@@ -113,7 +331,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   saveButton.addEventListener("click", async () => {
+    if (!validate()) {
+      navigate("myDomains");
+      element("myDomains").querySelector("details").open = true;
+      element("domainFeedback").focus();
+      return;
+    }
     saveButton.disabled = true;
+    const saving = revision;
     try {
       const settings = {};
       for (const [key, [id, property]] of Object.entries(fields)) {
@@ -125,11 +350,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       await browserAPI.storage.local.set(settings);
       await sendAction("updateAlarm");
       await sendAction("refreshAllTabs");
-      showNotification("Settings saved and applied to all tabs!");
+      savedRevision = saving;
+      showNotification(
+        tr(revision === saving ? "settingsSaved" : "unsavedChanges"),
+      );
       await updateNextUpdateStatus();
     } catch (error) {
       console.error("Error saving settings:", error);
-      showNotification("Error saving settings. Please try again.", true);
+      showNotification(tr("saveError"), true);
     } finally {
       saveButton.disabled = false;
     }
@@ -141,10 +369,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   element("languageSelect").addEventListener("change", async (event) => {
     try {
       await browserAPI.storage.local.set({ language: event.target.value });
-      await window.i18n?.setLanguage(event.target.value);
+      await window.i18n.setLanguage(event.target.value);
+      redraw();
+      await loadFilterlistStats();
     } catch (error) {
       console.error("Error changing language:", error);
-      showNotification("Unable to change language", true);
+      showNotification(tr("loadError"), true);
     }
   });
   window
@@ -164,7 +394,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     label.textContent = message("updating", "Updating...");
     try {
       await sendAction("forceUpdate");
-      await loadFilterlistStats();
+      await loadFilterlistStats(true);
       showNotification(
         message("filterlistUpdated", "Filterlist updated successfully!"),
       );
@@ -188,13 +418,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         ? settings[key].join("\n")
         : settings[key];
     }
-    applyTheme(settings.theme);
+    await window.i18n.ready;
+    redraw();
+    saveButton.disabled = false;
     await loadFilterlistStats();
   } catch (error) {
     console.error("Error loading settings:", error);
-    showNotification("Error loading settings", true);
+    showNotification(tr("loadError"), true);
   }
-  const updateTimer = setInterval(updateNextUpdateStatus, 60000);
+  let updateTimer;
+  function scheduleStats() {
+    clearInterval(updateTimer);
+    if (!document.hidden) updateTimer = setInterval(loadFilterlistStats, 60000);
+  }
+  scheduleStats();
+  document.addEventListener("visibilitychange", () => {
+    scheduleStats();
+    if (!document.hidden) loadFilterlistStats();
+  });
   window.addEventListener("unload", () => {
     clearInterval(updateTimer);
     clearTimeout(notificationTimer);

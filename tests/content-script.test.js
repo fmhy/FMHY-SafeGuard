@@ -228,7 +228,7 @@ test("FMHY guide highlights the matching resource and consumes its pending reque
 });
 
 test("recently added domains get one neutral NEW pill beside the result title", async (t) => {
-  const recent = Date.now() - 60000;
+  const recent = new Date().toISOString().slice(0, 10);
   const env = await searchPage(
     "www.bing.com",
     {
@@ -244,6 +244,11 @@ test("recently added domains get one neutral NEW pill beside the result title", 
   assert.equal(badges.length, 1);
   const [badge] = badges;
   assert.equal(badge.textContent, "New");
+  badge.dispatchEvent(new env.window.Event("mouseenter"));
+  const tip = env.document.querySelector(".fmhy-date-tip");
+  assert.ok(tip.textContent.includes(recent.slice(0, 4)));
+  badge.dispatchEvent(new env.window.Event("mouseleave"));
+  assert.equal(tip.isConnected, false);
   assert.equal(badge.previousElementSibling.textContent, "Fresh");
   assert.equal(
     badge.style.getPropertyValue("background-color"),
@@ -290,4 +295,49 @@ test("NEW pills never decorate unsafe results", async (t) => {
   t.after(() => env.window.close());
   assert.equal(env.document.querySelector(".fmhy-new-badge"), null);
   assert.ok(env.document.querySelector(".fmhy-unsafe-badge"));
+});
+test("badge repair does not reload the catalogue", async (t) => {
+  const env = await searchPage("www.google.com");
+  t.after(() => env.window.close());
+  const count = env.browser.storage.reads.length;
+  env.document.querySelector(".fmhy-unsafe-badge").remove();
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  assert.ok(env.document.querySelector(".fmhy-unsafe-badge"));
+  assert.equal(env.browser.storage.reads.length, count);
+});
+test("repair a removed warning without rebuilding unrelated search results", async (t) => {
+  const env = await searchPage(
+    "www.bing.com",
+    { unsafeDomainList: ["unsafe.example", "other.example"] },
+    '<article><a href="https://unsafe.example">First</a></article><article><a href="https://other.example">Second</a></article>',
+  );
+  t.after(() => env.window.close());
+  const badges = () => env.document.querySelectorAll(".fmhy-unsafe-badge");
+  const [first, second] = badges();
+  first.remove();
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  assert.equal(badges().length, 2);
+  assert.equal(badges()[1] === second, true);
+});
+test("search tooltip respects AMOLED and flips above a low result", async (t) => {
+  const env = await searchPage(
+    "www.bing.com",
+    {
+      theme: "amoled",
+      newDomainList: { "safe.example": new Date().toISOString().slice(0, 10) },
+    },
+    '<li><h2><a href="https://safe.example/">Fresh</a></h2></li>',
+  );
+  t.after(() => env.window.close());
+  const badge = env.document.querySelector(".fmhy-new-badge");
+  badge.getBoundingClientRect = () => ({
+    top: env.window.innerHeight - 20,
+    bottom: env.window.innerHeight,
+    left: 10,
+    width: 40,
+  });
+  badge.dispatchEvent(new env.window.Event("mouseenter"));
+  const tip = env.document.querySelector(".fmhy-date-tip");
+  assert.equal(tip.style.backgroundColor, "rgb(0, 0, 0)");
+  assert.ok(parseFloat(tip.style.top) < env.window.innerHeight - 20);
 });

@@ -1,4 +1,98 @@
 {
+  "moreDomains": {
+    "message": "Показать ещё домены"
+  },
+  "password": {
+    "message": "Пароль"
+  },
+  "inviteCode": {
+    "message": "Код приглашения"
+  },
+  "copyValue": {
+    "message": "Копировать"
+  },
+  "unsafeBanner": {
+    "message": "FMHY: опасный сайт"
+  },
+  "recommendations": {
+    "message": "Рекомендации и новые сайты"
+  },
+  "starredTotal": {
+    "message": "Сайты со звездой"
+  },
+  "superstarTotal": {
+    "message": "Суперзвёзды"
+  },
+  "recentTotal": {
+    "message": "Новые за 7 дней"
+  },
+  "recommendationInfo": {
+    "message": "Суперзвёзды входят в число сайтов со звездой. Рекомендации не влияют на оценку безопасности."
+  },
+  "popupAppearance": {
+    "message": "Вид всплывающего окна"
+  },
+  "showCategories": {
+    "message": "Разделы FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Метки возможностей"
+  },
+  "showNotes": {
+    "message": "Примечания FMHY"
+  },
+  "showPasswords": {
+    "message": "Пароли к архивам"
+  },
+  "showInviteCodes": {
+    "message": "Коды приглашения"
+  },
+  "showRecentRemovals": {
+    "message": "Уведомления о недавно удалённых сайтах"
+  },
+  "unlistedIcon": {
+    "message": "Нет в списке FMHY"
+  },
+  "siteStatusIcon": {
+    "message": "Статус сайта"
+  },
+  "statusSuperstar": {
+    "message": "$DOMAIN$ — <strong>суперзвезда</strong> FMHY.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Раздел"
+  },
+  "viewRecentRemovals": {
+    "message": "Недавно удалённые сайты →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "Сайт <strong>$DOMAIN$</strong> недавно удалён из справочников FMHY.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "Две аудиодорожки"
+  },
+  "tagExternalSubs": {
+    "message": "Внешние субтитры"
+  },
+  "tagAdToggle": {
+    "message": "Рекламу можно отключить"
+  },
+  "superstarIcon": {
+    "message": "Суперзвезда FMHY"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"
@@ -392,5 +486,155 @@
   "newBadgeTitle": {
     "message": "Недавно добавлено в FMHY. Это не отдельная оценка безопасности.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Обзор"
+  },
+  "general": {
+    "message": "Общие"
+  },
+  "protection": {
+    "message": "Защита"
+  },
+  "myDomains": {
+    "message": "Управление доменами"
+  },
+  "domainSearch": {
+    "message": "Поиск доменов"
+  },
+  "allDomains": {
+    "message": "Все домены"
+  },
+  "emptyDomains": {
+    "message": "Личных доменов пока нет. Добавьте домен выше или вставьте список в разделе «Массовое редактирование»."
+  },
+  "noMatches": {
+    "message": "Нет подходящих доменов."
+  },
+  "domainConflict": {
+    "message": "Этот домен есть в обоих списках. Перед сохранением выберите только одну категорию."
+  },
+  "domainRating": {
+    "message": "Категория домена"
+  },
+  "resetColor": {
+    "message": "Сбросить цвет"
+  },
+  "sampleSafeTitle": {
+    "message": "Электронная библиотека"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Зеркало для скачивания"
+  },
+  "sampleOnly": {
+    "message": "Только пример"
+  },
+  "domainName": {
+    "message": "Доменное имя"
+  },
+  "livePreview": {
+    "message": "Предпросмотр в реальном времени"
+  },
+  "exampleStreaming": {
+    "message": "Стриминг"
+  },
+  "exampleArchive": {
+    "message": "Архив"
+  },
+  "exampleCommunity": {
+    "message": "Сообщество"
+  },
+  "exampleRemoved": {
+    "message": "Удалено"
+  },
+  "exampleOnly": {
+    "message": "Пример данных. Измените настройку, чтобы увидеть результат."
+  },
+  "addDomain": {
+    "message": "Добавить домен"
+  },
+  "removeDomain": {
+    "message": "Удалить"
+  },
+  "editList": {
+    "message": "Массовое редактирование"
+  },
+  "invalidDomain": {
+    "message": "Введите корректный домен."
+  },
+  "trustedLabel": {
+    "message": "Надёжный"
+  },
+  "untrustedLabel": {
+    "message": "Ненадёжный"
+  },
+  "saveError": {
+    "message": "Не удалось сохранить настройки. Повторите попытку."
+  },
+  "loadError": {
+    "message": "Не удалось загрузить настройки."
+  },
+  "noTime": {
+    "message": "Пока нет"
+  },
+  "pendingUpdate": {
+    "message": "Ожидается обновление"
+  },
+  "nextCheck": {
+    "message": "Следующее обновление"
+  },
+  "sectionMenu": {
+    "message": "Настройки"
+  },
+  "exampleResults": {
+    "message": "Примеры результатов поиска"
+  },
+  "exampleReason": {
+    "message": "Кнопки скачивания, вводящие в заблуждение"
+  },
+  "warningOff": {
+    "message": "Браузер открывает отмеченные сайты без паузы."
+  },
+  "alwaysVisible": {
+    "message": "Оценки безопасности и предупреждения всегда видны во всплывающем окне."
+  },
+  "themeSystem": {
+    "message": "Системная"
+  },
+  "themeLight": {
+    "message": "Светлая"
+  },
+  "themeDark": {
+    "message": "Тёмная"
+  },
+  "previewNote": {
+    "message": "Используйте пароль для распаковки файлов."
+  },
+  "appearanceHint": {
+    "message": "Выберите, что показывать рядом с оценкой безопасности."
+  },
+  "guideHint": {
+    "message": "Показывать руководство и раздел для каждого сайта."
+  },
+  "tagsHint": {
+    "message": "Показывать качество видео, варианты озвучки и субтитров."
+  },
+  "notesHint": {
+    "message": "Загружать рекомендации FMHY, если они доступны."
+  },
+  "passwordHint": {
+    "message": "Показывать общедоступные пароли для скачивания."
+  },
+  "inviteHint": {
+    "message": "Показывать коды приглашений из руководства."
+  },
+  "removedHint": {
+    "message": "Показывать уведомление в течение 30 дней после исчезновения записи."
+  },
+  "newLabel": {
+    "message": "Метки «НОВОЕ»"
+  },
+  "unsavedChanges": {
+    "message": "Несохранённые изменения"
   }
 }

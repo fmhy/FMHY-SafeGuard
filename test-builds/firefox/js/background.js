@@ -7,6 +7,7 @@ if (typeof importScripts === "function") {
     "guide-parser.js",
     "site-metadata.js",
     "curated-resources.js",
+    "notes.js",
     "catalogue.js",
     "toolbar.js",
   );
@@ -22,9 +23,22 @@ if (typeof importScripts === "function") {
   const checkedTabUrls = new Map();
   const navigationVersions = new Map();
   const contextMenuId = "open-fmhy-net";
+  const notes = SafeGuard.createNotes({
+    storage,
+    fetch,
+    loadBundle: async () => {
+      const response = await fetch(
+        browserAPI.runtime.getURL("res/fmhy-notes.json"),
+      );
+      if (!response.ok) throw new Error("Could not read bundled notes");
+      return (await response.json()).notes;
+    },
+  });
   const catalogue = SafeGuard.createCatalogue({
     storage,
     fetch,
+    loadNotes: notes.load,
+    refreshNotes: notes.refresh,
     onUpdated: notifyUpdated,
   });
   const ready = initialize();
@@ -153,7 +167,10 @@ if (typeof importScripts === "function") {
       // Never let a slow storage read redirect a newer navigation.
       if (navigationVersions.get(tabId) !== version || currentTab.url !== url)
         return;
-      await updatePageAction(result.status, tabId);
+      await updatePageAction(
+        result.glowingStar ? "glowing" : result.status,
+        tabId,
+      );
       if (result.status !== "unsafe" || !showWarning) return;
       const approved = await readApprovedSites(tabId);
       if (approved.has(getApprovalKey(identity))) return;
@@ -186,7 +203,7 @@ if (typeof importScripts === "function") {
       return { status: "Settings updated successfully" };
     },
     forceUpdate: async () => {
-      await catalogue.refresh();
+      await catalogue.refresh({ waitForDates: false });
       return { status: "updated" };
     },
     refreshAllTabs: async () => {
@@ -250,7 +267,7 @@ if (typeof importScripts === "function") {
     ready
       .then(async () => {
         if (await SafeGuard.settings.shouldUpdate(storage))
-          await catalogue.refresh();
+          await catalogue.refresh({ waitForDates: false });
       })
       .catch(reportError);
   });

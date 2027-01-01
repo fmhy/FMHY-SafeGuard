@@ -15,6 +15,10 @@ SafeGuard.updatePageAction = (() => {
         19: "res/icons/potentially_unsafe_19.png",
         38: "res/icons/potentially_unsafe_38.png",
       },
+      glowing: {
+        19: "res/icons/glowing_19.png",
+        38: "res/icons/glowing_38.png",
+      },
       starred: {
         19: "res/icons/starred_19.png",
         38: "res/icons/starred_38.png",

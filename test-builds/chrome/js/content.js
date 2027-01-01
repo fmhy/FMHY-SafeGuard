@@ -55,6 +55,8 @@
     return searchEngines.some((searchDomain) => domain.includes(searchDomain));
   }
 
+  if (!isSupportedSite(normalizeDomain(window.location.hostname))) return;
+
   // Load user settings from storage
   async function loadSettings() {
     settings = await SafeGuard.settings.read(browserAPI.storage.local);
@@ -178,6 +180,9 @@
       ensureBraveStyles();
     }
 
+    // Batch removals outside mutation delivery. Pages that repeatedly strip
+    // injected elements must not keep the observer in a microtask loop.
+    const removedBadges = new Set();
     pageObserver = new MutationObserver((mutations) => {
       let needsReprocess = false;
 
@@ -191,10 +196,12 @@
         if (mutation.removedNodes && mutation.removedNodes.length) {
           for (const node of mutation.removedNodes) {
             if (node.nodeType === Node.ELEMENT_NODE) {
+              if (node.matches(".fmhy-unsafe-badge, .fmhy-new-badge")) {
+                removedBadges.add(node);
+                continue;
+              }
               if (
-                node.matches(
-                  ".fmhy-unsafe-badge, .fmhy-new-badge, .fmhy-badge-wrapper",
-                ) ||
+                node.matches(".fmhy-badge-wrapper") ||
                 node.querySelector(".fmhy-unsafe-badge, .fmhy-new-badge")
               ) {
                 needsReprocess = true;
@@ -224,11 +231,20 @@
         }
       }
 
-      // If badges were removed, reprocess the page
       if (needsReprocess) {
-        // Use setTimeout to avoid too frequent reprocessing
         clearTimeout(reprocessTimer);
-        reprocessTimer = setTimeout(refreshPage, 100);
+        reprocessTimer = setTimeout(redraw, 100);
+      } else if (removedBadges.size && !reprocessTimer) {
+        reprocessTimer = setTimeout(() => {
+          reprocessTimer = null;
+          for (const badge of removedBadges) {
+            if (!renderer.repairBadge(badge)) {
+              redraw();
+              break;
+            }
+          }
+          removedBadges.clear();
+        }, 100);
       }
     });
 
@@ -316,7 +332,12 @@
           settings.showNewBadges &&
           !newBadgeDomains.has(linkDomain) &&
           isNewListing(newDomains[linkDomain]) &&
-          addNewBadge(link, newBadgeLabel, newBadgeTitle)
+          addNewBadge(
+            link,
+            newBadgeLabel,
+            newBadgeTitle,
+            newDomains[linkDomain],
+          )
         ) {
           newBadgeDomains.add(linkDomain);
         }
@@ -382,6 +403,20 @@
       refreshPage();
   });
 
+  function redraw() {
+    pageObserver?.disconnect();
+    if (reprocessTimer) clearTimeout(reprocessTimer);
+    reprocessTimer = null;
+    renderer.clearAll();
+    processedLinks = new WeakMap();
+    processedDomains.clear();
+    newBadgeDomains.clear();
+    highlightCountTrusted.clear();
+    highlightCountUntrusted.clear();
+    processPage();
+    setupObserver();
+  }
+
   let refreshing = false;
   let refreshRequested = false;
   async function refreshPage() {
@@ -394,16 +429,7 @@
         await loadSettings();
         await loadDomainLists();
       } while (refreshRequested);
-      pageObserver?.disconnect();
-      if (reprocessTimer) clearTimeout(reprocessTimer);
-      renderer.clearAll();
-      processedLinks = new WeakMap();
-      processedDomains.clear();
-      newBadgeDomains.clear();
-      highlightCountTrusted.clear();
-      highlightCountUntrusted.clear();
-      processPage();
-      setupObserver();
+      redraw();
     } catch (error) {
       console.error("[FMHY SafeGuard] Error refreshing highlights:", error);
     } finally {

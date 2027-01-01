@@ -49,6 +49,8 @@ Settings saves do not change `lastUpdated`. That timestamp records a completed c
 
 ## Tests
 
+Every user-facing change must include translations in all shipped `src/_locales` directories, including tooltips, accessible labels and dynamic text. Preserve message placeholders. Keep source-provided FMHY headings and proper names intact. Run `npm test` to check locale coverage.
+
 Tests use Node's test runner and jsdom. Network calls, storage and browser events use local test adapters. The suite covers resource identity, cached and failed refreshes, message dispatch, startup ordering, stale navigation, popup rendering, translations, warning URL encoding, settings saves and dynamic search highlights.
 
 Run `npm test` for behavior tests, `npm run lint` for static analysis, and `npm run format` to format JavaScript. Browser-store submission and interactive tests in real Chrome and Firefox remain separate from these automated checks.

@@ -4,6 +4,17 @@ SafeGuard.createLinkRenderer = (getSettings) => {
   const { normalizeDomain } = SafeGuard.settings;
   const originals = new WeakMap();
   const badges = new WeakMap();
+  const repairs = new WeakMap();
+  function trackBadge(map, link, badge, replace) {
+    const href = link.href;
+    map.set(link, badge);
+    repairs.set(badge, () => {
+      if (!link.isConnected || link.href !== href || map.get(link) !== badge)
+        return false;
+      if (!badge.isConnected) replace();
+      return map.get(link)?.isConnected === true;
+    });
+  }
   const newBadges = new WeakMap();
   function remember(link) {
     if (!originals.has(link))
@@ -21,6 +32,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     }
     badges.get(link)?.remove();
     badges.delete(link);
+    newBadges.get(link)?.dispatchEvent(new Event("mouseleave"));
     newBadges.get(link)?.remove();
     newBadges.delete(link);
     link.removeAttribute("data-fmhy-unsafe");
@@ -41,7 +53,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     badge.append(
       icon,
       document.createTextNode(
-        ` FMHY Unsafe Site${reason ? `: ${reason}` : ""}`,
+        ` ${getSettings().unsafeLabel || "FMHY Unsafe Site"}${reason ? `: ${reason}` : ""}`,
       ),
     );
   }
@@ -68,7 +80,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     .fmhy-unsafe-badge {
       display: inline-block !important;
       color: #ffffff !important;
-      background-color: #ff0000 !important;
+      background-color: #bd2026 !important;
       border-radius: 4px !important;
       padding: 0 5px !important;
       font-size: 12px !important;
@@ -92,7 +104,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
 
   // Neutral pill matching fmhy.net's NEW badge. It says nothing about safety,
   // so it stays grey regardless of the trusted highlight color.
-  function addNewBadge(link, label, title) {
+  function addNewBadge(link, label, title, day) {
     // Only result titles get the pill. Favicon, cite and sitelink anchors
     // for the same domain would otherwise repeat it or claim it first.
     const titleSelector = "h1, h2, h3, h4, [role='heading'], .title";
@@ -102,7 +114,13 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     const badge = document.createElement("span");
     badge.className = "fmhy-new-badge";
     badge.textContent = label;
-    badge.title = title;
+    SafeGuard.settings.attachBadgeTooltip(
+      badge,
+      day,
+      title,
+      undefined,
+      getSettings().theme,
+    );
     const style = {
       display: "inline-block",
       margin: "0 0 0 6px",
@@ -124,7 +142,9 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     // Inside a block-level title the pill stays on the title's line.
     if (link.contains(heading)) heading.append(badge);
     else link.after(badge);
-    newBadges.set(link, badge);
+    trackBadge(newBadges, link, badge, () =>
+      addNewBadge(link, label, title, day),
+    );
     return true;
   }
 
@@ -149,7 +169,9 @@ SafeGuard.createLinkRenderer = (getSettings) => {
             badge.className = "fmhy-unsafe-badge";
             setUnsafeBadgeContent(badge, reason);
             siteDiv.appendChild(badge);
-            badges.set(link, badge);
+            trackBadge(badges, link, badge, () =>
+              addWarningBanner(link, reason),
+            );
           }
           return;
         }
@@ -161,7 +183,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     // For all other search engines, create a badge element
     const badge = document.createElement("span");
     Object.assign(badge.style, {
-      backgroundColor: "#ff0000",
+      backgroundColor: "#bd2026",
       color: "#fff",
       padding: "2px 6px",
       fontWeight: "bold",
@@ -176,7 +198,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     });
 
     badge.className = "fmhy-unsafe-badge";
-    badges.set(link, badge);
+    trackBadge(badges, link, badge, () => addWarningBanner(link, reason));
 
     // Add the warning icon and text
     setUnsafeBadgeContent(badge, reason);
@@ -231,6 +253,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
   return {
     clear,
     clearAll,
+    repairBadge: (badge) => repairs.get(badge)?.(),
     highlightLink,
     addNewBadge,
     addWarningBanner,

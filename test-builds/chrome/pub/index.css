@@ -159,21 +159,48 @@ body[data-theme="amoled"] .new-badge {
   color: #ffffff;
 }
 
+.status-image.glowing {
+  filter: drop-shadow(0 0 7px rgb(255 184 0 / 65%));
+}
+
+.guide-row,
+#guide-tags {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--text-color-light);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#guide-tags:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+#guide-tags span {
+  background: var(--hover-bg);
+  border-radius: 12px;
+  padding: 2px 9px;
+  font-size: 12px;
+}
+
 #fmhy-resource-link {
   display: none;
-  margin-top: 2px;
+}
+
+#removed-link:not([hidden]),
+#fmhy-resource-link.visible {
+  display: inline;
   color: var(--link-color);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
-#fmhy-resource-link.visible {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
+#removed-link:hover,
 #fmhy-resource-link:hover {
   text-decoration: underline;
 }

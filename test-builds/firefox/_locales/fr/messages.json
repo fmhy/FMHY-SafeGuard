@@ -1,4 +1,98 @@
 {
+  "moreDomains": {
+    "message": "Afficher plus de domaines"
+  },
+  "password": {
+    "message": "Mot de passe"
+  },
+  "inviteCode": {
+    "message": "Code d’invitation"
+  },
+  "copyValue": {
+    "message": "Copier"
+  },
+  "unsafeBanner": {
+    "message": "FMHY : site dangereux"
+  },
+  "recommendations": {
+    "message": "Recommandations et nouveautés"
+  },
+  "starredTotal": {
+    "message": "Sites étoilés"
+  },
+  "superstarTotal": {
+    "message": "Superstars"
+  },
+  "recentTotal": {
+    "message": "Ajouts sur 7 jours"
+  },
+  "recommendationInfo": {
+    "message": "Les superstars comptent parmi les sites étoilés. Les recommandations ne modifient pas le niveau de sécurité."
+  },
+  "popupAppearance": {
+    "message": "Apparence de la fenêtre contextuelle"
+  },
+  "showCategories": {
+    "message": "Rubriques FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Étiquettes de fonctionnalités"
+  },
+  "showNotes": {
+    "message": "Notes de FMHY"
+  },
+  "showPasswords": {
+    "message": "Mots de passe des archives"
+  },
+  "showInviteCodes": {
+    "message": "Codes d’invitation"
+  },
+  "showRecentRemovals": {
+    "message": "Avis de retrait récent"
+  },
+  "unlistedIcon": {
+    "message": "Non répertorié sur FMHY"
+  },
+  "siteStatusIcon": {
+    "message": "État du site"
+  },
+  "statusSuperstar": {
+    "message": "$DOMAIN$ est une <strong>superstar</strong> de FMHY.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Rubrique"
+  },
+  "viewRecentRemovals": {
+    "message": "Voir les retraits récents →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "FMHY a récemment retiré <strong>$DOMAIN$</strong> de ses guides.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "Deux pistes audio"
+  },
+  "tagExternalSubs": {
+    "message": "Sous-titres externes"
+  },
+  "tagAdToggle": {
+    "message": "Pub désactivable"
+  },
+  "superstarIcon": {
+    "message": "Superstar de FMHY"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"
@@ -392,5 +486,155 @@
   "newBadgeTitle": {
     "message": "Ajouté récemment à FMHY. Ce n'est pas une évaluation de sécurité distincte.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Vue d’ensemble"
+  },
+  "general": {
+    "message": "Général"
+  },
+  "protection": {
+    "message": "Protection"
+  },
+  "myDomains": {
+    "message": "Gestion des domaines"
+  },
+  "domainSearch": {
+    "message": "Rechercher des domaines"
+  },
+  "allDomains": {
+    "message": "Tous les domaines"
+  },
+  "emptyDomains": {
+    "message": "Aucun domaine personnel pour le moment. Ajoutez un domaine ci-dessus ou collez une liste dans « Modifier en masse »."
+  },
+  "noMatches": {
+    "message": "Aucun domaine correspondant."
+  },
+  "domainConflict": {
+    "message": "Ce domaine figure dans les deux listes. Choisissez une seule catégorie avant d’enregistrer."
+  },
+  "domainRating": {
+    "message": "Catégorie du domaine"
+  },
+  "resetColor": {
+    "message": "Réinitialiser la couleur"
+  },
+  "sampleSafeTitle": {
+    "message": "Bibliothèque numérique"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Site miroir de téléchargement"
+  },
+  "sampleOnly": {
+    "message": "Exemple uniquement"
+  },
+  "domainName": {
+    "message": "Nom de domaine"
+  },
+  "livePreview": {
+    "message": "Aperçu en direct"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Archives"
+  },
+  "exampleCommunity": {
+    "message": "Communauté"
+  },
+  "exampleRemoved": {
+    "message": "Supprimé"
+  },
+  "exampleOnly": {
+    "message": "Données d’exemple. Modifiez un réglage pour voir son effet."
+  },
+  "addDomain": {
+    "message": "Ajouter un domaine"
+  },
+  "removeDomain": {
+    "message": "Supprimer"
+  },
+  "editList": {
+    "message": "Modifier en masse"
+  },
+  "invalidDomain": {
+    "message": "Saisissez un domaine valide."
+  },
+  "trustedLabel": {
+    "message": "Fiable"
+  },
+  "untrustedLabel": {
+    "message": "Non fiable"
+  },
+  "saveError": {
+    "message": "Impossible d’enregistrer les paramètres. Veuillez réessayer."
+  },
+  "loadError": {
+    "message": "Impossible de charger les paramètres."
+  },
+  "noTime": {
+    "message": "Pas encore"
+  },
+  "pendingUpdate": {
+    "message": "Mise à jour en attente"
+  },
+  "nextCheck": {
+    "message": "Prochaine mise à jour"
+  },
+  "sectionMenu": {
+    "message": "Paramètres"
+  },
+  "exampleResults": {
+    "message": "Exemples de résultats de recherche"
+  },
+  "exampleReason": {
+    "message": "Boutons de téléchargement trompeurs"
+  },
+  "warningOff": {
+    "message": "Le navigateur ouvre les sites signalés sans marquer de pause."
+  },
+  "alwaysVisible": {
+    "message": "Les évaluations de sécurité et les avertissements restent visibles dans la fenêtre contextuelle."
+  },
+  "themeSystem": {
+    "message": "Système"
+  },
+  "themeLight": {
+    "message": "Clair"
+  },
+  "themeDark": {
+    "message": "Sombre"
+  },
+  "previewNote": {
+    "message": "Utilisez le mot de passe pour extraire les fichiers."
+  },
+  "appearanceHint": {
+    "message": "Choisissez les informations à afficher à côté de l’évaluation de sécurité."
+  },
+  "guideHint": {
+    "message": "Afficher le guide et la section de chaque site."
+  },
+  "tagsHint": {
+    "message": "Afficher la qualité vidéo et les options audio et de sous-titrage."
+  },
+  "notesHint": {
+    "message": "Charger les conseils de FMHY lorsqu’ils sont disponibles."
+  },
+  "passwordHint": {
+    "message": "Afficher les mots de passe publics pour les téléchargements."
+  },
+  "inviteHint": {
+    "message": "Afficher les codes d’invitation du guide."
+  },
+  "removedHint": {
+    "message": "Afficher un avis pendant 30 jours après la disparition d’une entrée."
+  },
+  "newLabel": {
+    "message": "Badges « NOUVEAU »"
+  },
+  "unsavedChanges": {
+    "message": "Modifications non enregistrées"
   }
 }

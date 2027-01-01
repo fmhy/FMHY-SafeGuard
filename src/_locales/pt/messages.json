@@ -1,4 +1,98 @@
 {
+  "moreDomains": {
+    "message": "Mostrar mais domínios"
+  },
+  "password": {
+    "message": "Senha"
+  },
+  "inviteCode": {
+    "message": "Código de convite"
+  },
+  "copyValue": {
+    "message": "Copiar"
+  },
+  "unsafeBanner": {
+    "message": "FMHY: site inseguro"
+  },
+  "recommendations": {
+    "message": "Recomendações e novidades"
+  },
+  "starredTotal": {
+    "message": "Sites com estrela"
+  },
+  "superstarTotal": {
+    "message": "Superestrelas"
+  },
+  "recentTotal": {
+    "message": "Últimos 7 dias"
+  },
+  "recommendationInfo": {
+    "message": "As superestrelas estão incluídas nos sites com estrela. As recomendações não alteram a classificação de segurança."
+  },
+  "popupAppearance": {
+    "message": "Aparência da janela pop-up"
+  },
+  "showCategories": {
+    "message": "Categorias do FMHY"
+  },
+  "showFeatureTags": {
+    "message": "Etiquetas de recursos"
+  },
+  "showNotes": {
+    "message": "Notas do FMHY"
+  },
+  "showPasswords": {
+    "message": "Senhas de arquivos compactados"
+  },
+  "showInviteCodes": {
+    "message": "Códigos de convite"
+  },
+  "showRecentRemovals": {
+    "message": "Avisos de sites removidos recentemente"
+  },
+  "unlistedIcon": {
+    "message": "Não listado no FMHY"
+  },
+  "siteStatusIcon": {
+    "message": "Estado do site"
+  },
+  "statusSuperstar": {
+    "message": "$DOMAIN$ é uma <strong>superestrela</strong> do FMHY.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Listado em"
+  },
+  "viewRecentRemovals": {
+    "message": "Ver remoções recentes →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "O FMHY removeu <strong>$DOMAIN$</strong> dos seus guias recentemente.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "Áudio duplo"
+  },
+  "tagExternalSubs": {
+    "message": "Legendas externas"
+  },
+  "tagAdToggle": {
+    "message": "Anúncios opcionais"
+  },
+  "superstarIcon": {
+    "message": "Superestrela do FMHY"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"
@@ -392,5 +486,155 @@
   "newBadgeTitle": {
     "message": "Adicionado recentemente ao FMHY. Não é uma classificação de segurança separada.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Visão geral"
+  },
+  "general": {
+    "message": "Geral"
+  },
+  "protection": {
+    "message": "Proteção"
+  },
+  "myDomains": {
+    "message": "Gerenciamento de domínios"
+  },
+  "domainSearch": {
+    "message": "Pesquisar domínios"
+  },
+  "allDomains": {
+    "message": "Todos os domínios"
+  },
+  "emptyDomains": {
+    "message": "Ainda não há domínios pessoais. Adicione um domínio acima ou cole uma lista em “Editar em massa”."
+  },
+  "noMatches": {
+    "message": "Nenhum domínio correspondente."
+  },
+  "domainConflict": {
+    "message": "Este domínio aparece nas duas listas. Escolha apenas uma classificação antes de salvar."
+  },
+  "domainRating": {
+    "message": "Classificação do domínio"
+  },
+  "resetColor": {
+    "message": "Redefinir cor"
+  },
+  "sampleSafeTitle": {
+    "message": "Biblioteca digital"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Espelho de download"
+  },
+  "sampleOnly": {
+    "message": "Apenas um exemplo"
+  },
+  "domainName": {
+    "message": "Nome do domínio"
+  },
+  "livePreview": {
+    "message": "Prévia em tempo real"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Arquivo"
+  },
+  "exampleCommunity": {
+    "message": "Comunidade"
+  },
+  "exampleRemoved": {
+    "message": "Removido"
+  },
+  "exampleOnly": {
+    "message": "Dados de exemplo. Altere uma configuração para ver o efeito."
+  },
+  "addDomain": {
+    "message": "Adicionar domínio"
+  },
+  "removeDomain": {
+    "message": "Remover"
+  },
+  "editList": {
+    "message": "Editar em massa"
+  },
+  "invalidDomain": {
+    "message": "Insira um domínio válido."
+  },
+  "trustedLabel": {
+    "message": "Confiável"
+  },
+  "untrustedLabel": {
+    "message": "Não confiável"
+  },
+  "saveError": {
+    "message": "Não foi possível salvar as configurações. Tente novamente."
+  },
+  "loadError": {
+    "message": "Não foi possível carregar as configurações."
+  },
+  "noTime": {
+    "message": "Ainda não"
+  },
+  "pendingUpdate": {
+    "message": "Atualização pendente"
+  },
+  "nextCheck": {
+    "message": "Próxima atualização"
+  },
+  "sectionMenu": {
+    "message": "Configurações"
+  },
+  "exampleResults": {
+    "message": "Exemplos de resultados de pesquisa"
+  },
+  "exampleReason": {
+    "message": "Botões de download enganosos"
+  },
+  "warningOff": {
+    "message": "O navegador abre os sites sinalizados sem pausar."
+  },
+  "alwaysVisible": {
+    "message": "As classificações de segurança e os avisos continuam visíveis na janela pop-up."
+  },
+  "themeSystem": {
+    "message": "Sistema"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeDark": {
+    "message": "Escuro"
+  },
+  "previewNote": {
+    "message": "Use a senha para extrair os arquivos."
+  },
+  "appearanceHint": {
+    "message": "Escolha o que aparece ao lado da classificação de segurança."
+  },
+  "guideHint": {
+    "message": "Mostrar o guia e a seção de cada site."
+  },
+  "tagsHint": {
+    "message": "Mostrar a qualidade do vídeo e as opções de áudio e legendas."
+  },
+  "notesHint": {
+    "message": "Carregar as orientações do FMHY quando disponíveis."
+  },
+  "passwordHint": {
+    "message": "Mostrar senhas públicas para downloads."
+  },
+  "inviteHint": {
+    "message": "Mostrar códigos de convite do guia."
+  },
+  "removedHint": {
+    "message": "Mostrar um aviso por 30 dias após a remoção de uma entrada."
+  },
+  "newLabel": {
+    "message": "Selos de NOVO"
+  },
+  "unsavedChanges": {
+    "message": "Alterações não salvas"
   }
 }

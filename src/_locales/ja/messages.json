@@ -1,4 +1,98 @@
 {
+  "moreDomains": {
+    "message": "ドメインをさらに表示"
+  },
+  "password": {
+    "message": "パスワード"
+  },
+  "inviteCode": {
+    "message": "招待コード"
+  },
+  "copyValue": {
+    "message": "コピー"
+  },
+  "unsafeBanner": {
+    "message": "FMHY 危険なサイト"
+  },
+  "recommendations": {
+    "message": "おすすめと新着情報"
+  },
+  "starredTotal": {
+    "message": "星付きサイト"
+  },
+  "superstarTotal": {
+    "message": "スーパースター"
+  },
+  "recentTotal": {
+    "message": "過去7日間の新着"
+  },
+  "recommendationInfo": {
+    "message": "星付きサイトの件数にはスーパースターも含まれます。おすすめの有無はサイトの安全性評価に影響しません。"
+  },
+  "popupAppearance": {
+    "message": "ポップアップの表示設定"
+  },
+  "showCategories": {
+    "message": "掲載先のカテゴリ"
+  },
+  "showFeatureTags": {
+    "message": "機能タグ"
+  },
+  "showNotes": {
+    "message": "FMHY のメモ"
+  },
+  "showPasswords": {
+    "message": "圧縮ファイルのパスワード"
+  },
+  "showInviteCodes": {
+    "message": "招待コード"
+  },
+  "showRecentRemovals": {
+    "message": "最近削除されたサイトのお知らせ"
+  },
+  "unlistedIcon": {
+    "message": "FMHY に未掲載"
+  },
+  "siteStatusIcon": {
+    "message": "サイトの状態"
+  },
+  "statusSuperstar": {
+    "message": "$DOMAIN$ は FMHY の<strong>スーパースター</strong>です。",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "掲載先"
+  },
+  "viewRecentRemovals": {
+    "message": "最近削除されたサイトを見る →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "<strong>$DOMAIN$</strong> は最近 FMHY のガイドから削除されました。",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "二重音声"
+  },
+  "tagExternalSubs": {
+    "message": "外部字幕"
+  },
+  "tagAdToggle": {
+    "message": "広告の切り替え"
+  },
+  "superstarIcon": {
+    "message": "FMHY のスーパースター"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"
@@ -392,5 +486,155 @@
   "newBadgeTitle": {
     "message": "最近FMHYに追加されました。別の安全性評価ではありません。",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "概要"
+  },
+  "general": {
+    "message": "一般"
+  },
+  "protection": {
+    "message": "保護"
+  },
+  "myDomains": {
+    "message": "ドメイン管理"
+  },
+  "domainSearch": {
+    "message": "ドメインを検索"
+  },
+  "allDomains": {
+    "message": "すべてのドメイン"
+  },
+  "emptyDomains": {
+    "message": "個人用ドメインはまだありません。上の欄にドメインを追加するか、「一括編集」にリストを貼り付けてください。"
+  },
+  "noMatches": {
+    "message": "一致するドメインはありません。"
+  },
+  "domainConflict": {
+    "message": "このドメインは両方のリストに含まれています。保存する前に分類を1つだけ選択してください。"
+  },
+  "domainRating": {
+    "message": "ドメインの分類"
+  },
+  "resetColor": {
+    "message": "色をリセット"
+  },
+  "sampleSafeTitle": {
+    "message": "電子図書館"
+  },
+  "sampleUnsafeTitle": {
+    "message": "ダウンロード用ミラーサイト"
+  },
+  "sampleOnly": {
+    "message": "表示例のみ"
+  },
+  "domainName": {
+    "message": "ドメイン名"
+  },
+  "livePreview": {
+    "message": "ライブプレビュー"
+  },
+  "exampleStreaming": {
+    "message": "ストリーミング"
+  },
+  "exampleArchive": {
+    "message": "アーカイブ"
+  },
+  "exampleCommunity": {
+    "message": "コミュニティ"
+  },
+  "exampleRemoved": {
+    "message": "削除済み"
+  },
+  "exampleOnly": {
+    "message": "サンプルデータです。設定を変更すると、効果を確認できます。"
+  },
+  "addDomain": {
+    "message": "ドメインを追加"
+  },
+  "removeDomain": {
+    "message": "削除"
+  },
+  "editList": {
+    "message": "一括編集"
+  },
+  "invalidDomain": {
+    "message": "有効なドメインを入力してください。"
+  },
+  "trustedLabel": {
+    "message": "信頼できる"
+  },
+  "untrustedLabel": {
+    "message": "信頼できない"
+  },
+  "saveError": {
+    "message": "設定を保存できませんでした。もう一度お試しください。"
+  },
+  "loadError": {
+    "message": "設定を読み込めませんでした。"
+  },
+  "noTime": {
+    "message": "まだです"
+  },
+  "pendingUpdate": {
+    "message": "更新待ち"
+  },
+  "nextCheck": {
+    "message": "次回の更新"
+  },
+  "sectionMenu": {
+    "message": "設定"
+  },
+  "exampleResults": {
+    "message": "検索結果の例"
+  },
+  "exampleReason": {
+    "message": "誤解を招くダウンロードボタン"
+  },
+  "warningOff": {
+    "message": "ブラウザは警告対象のサイトを一時停止せずに開きます。"
+  },
+  "alwaysVisible": {
+    "message": "安全性評価と警告はポップアップに常に表示されます。"
+  },
+  "themeSystem": {
+    "message": "システム"
+  },
+  "themeLight": {
+    "message": "ライト"
+  },
+  "themeDark": {
+    "message": "ダーク"
+  },
+  "previewNote": {
+    "message": "パスワードを使ってファイルを解凍してください。"
+  },
+  "appearanceHint": {
+    "message": "安全性評価と一緒に表示する情報を選択してください。"
+  },
+  "guideHint": {
+    "message": "各サイトが掲載されているガイドとセクションを表示します。"
+  },
+  "tagsHint": {
+    "message": "動画の画質と音声・字幕の選択肢を表示します。"
+  },
+  "notesHint": {
+    "message": "FMHYに案内がある場合は読み込みます。"
+  },
+  "passwordHint": {
+    "message": "ダウンロード用に公開されているパスワードを表示します。"
+  },
+  "inviteHint": {
+    "message": "ガイドに記載された招待コードを表示します。"
+  },
+  "removedHint": {
+    "message": "掲載が終了してから30日間、お知らせを表示します。"
+  },
+  "newLabel": {
+    "message": "「新着」バッジ"
+  },
+  "unsavedChanges": {
+    "message": "未保存の変更"
   }
 }
