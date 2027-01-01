@@ -456,5 +456,122 @@
   "newBadgeTitle": {
     "message": "Adicionado recentemente ao FMHY. Não é uma classificação de segurança separada.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Visão geral"
+  },
+  "general": {
+    "message": "Geral"
+  },
+  "protection": {
+    "message": "Proteção"
+  },
+  "myDomains": {
+    "message": "Meus domínios"
+  },
+  "livePreview": {
+    "message": "Prévia em tempo real"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Arquivo"
+  },
+  "exampleCommunity": {
+    "message": "Comunidade"
+  },
+  "exampleRemoved": {
+    "message": "Removido"
+  },
+  "exampleOnly": {
+    "message": "Dados de exemplo. Altere uma configuração para ver o efeito."
+  },
+  "addDomain": {
+    "message": "Adicionar domínio"
+  },
+  "removeDomain": {
+    "message": "Remover"
+  },
+  "editList": {
+    "message": "Editar em massa"
+  },
+  "invalidDomain": {
+    "message": "Insira um domínio válido."
+  },
+  "trustedLabel": {
+    "message": "Confiável"
+  },
+  "untrustedLabel": {
+    "message": "Não confiável"
+  },
+  "saveError": {
+    "message": "Não foi possível salvar as configurações. Tente novamente."
+  },
+  "loadError": {
+    "message": "Não foi possível carregar as configurações."
+  },
+  "noTime": {
+    "message": "Ainda não"
+  },
+  "pendingUpdate": {
+    "message": "Atualização pendente"
+  },
+  "nextCheck": {
+    "message": "Próxima atualização"
+  },
+  "sectionMenu": {
+    "message": "Configurações"
+  },
+  "exampleResults": {
+    "message": "Exemplos de resultados de pesquisa"
+  },
+  "exampleReason": {
+    "message": "Botões de download enganosos"
+  },
+  "warningOff": {
+    "message": "O navegador abre os sites sinalizados sem pausar."
+  },
+  "alwaysVisible": {
+    "message": "As classificações de segurança e os avisos continuam visíveis na janela pop-up."
+  },
+  "themeSystem": {
+    "message": "Sistema"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeDark": {
+    "message": "Escuro"
+  },
+  "previewNote": {
+    "message": "Use a senha para extrair os arquivos."
+  },
+  "appearanceHint": {
+    "message": "Escolha o que aparece ao lado da classificação de segurança."
+  },
+  "guideHint": {
+    "message": "Mostrar o guia e a seção de cada site."
+  },
+  "tagsHint": {
+    "message": "Mostrar a qualidade do vídeo e as opções de áudio e legendas."
+  },
+  "notesHint": {
+    "message": "Carregar as orientações do FMHY quando disponíveis."
+  },
+  "passwordHint": {
+    "message": "Mostrar senhas públicas para downloads."
+  },
+  "inviteHint": {
+    "message": "Mostrar códigos de convite do guia."
+  },
+  "removedHint": {
+    "message": "Mostrar um aviso por 30 dias após a remoção de uma entrada."
+  },
+  "newLabel": {
+    "message": "Selos de NOVO"
+  },
+  "unsavedChanges": {
+    "message": "Alterações não salvas"
   }
 }

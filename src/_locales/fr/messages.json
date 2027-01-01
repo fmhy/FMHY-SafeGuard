@@ -456,5 +456,122 @@
   "newBadgeTitle": {
     "message": "Ajouté récemment à FMHY. Ce n'est pas une évaluation de sécurité distincte.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Vue d’ensemble"
+  },
+  "general": {
+    "message": "Général"
+  },
+  "protection": {
+    "message": "Protection"
+  },
+  "myDomains": {
+    "message": "Mes domaines"
+  },
+  "livePreview": {
+    "message": "Aperçu en direct"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Archives"
+  },
+  "exampleCommunity": {
+    "message": "Communauté"
+  },
+  "exampleRemoved": {
+    "message": "Supprimé"
+  },
+  "exampleOnly": {
+    "message": "Données d’exemple. Modifiez un réglage pour voir son effet."
+  },
+  "addDomain": {
+    "message": "Ajouter un domaine"
+  },
+  "removeDomain": {
+    "message": "Supprimer"
+  },
+  "editList": {
+    "message": "Modifier en masse"
+  },
+  "invalidDomain": {
+    "message": "Saisissez un domaine valide."
+  },
+  "trustedLabel": {
+    "message": "Fiable"
+  },
+  "untrustedLabel": {
+    "message": "Non fiable"
+  },
+  "saveError": {
+    "message": "Impossible d’enregistrer les paramètres. Veuillez réessayer."
+  },
+  "loadError": {
+    "message": "Impossible de charger les paramètres."
+  },
+  "noTime": {
+    "message": "Pas encore"
+  },
+  "pendingUpdate": {
+    "message": "Mise à jour en attente"
+  },
+  "nextCheck": {
+    "message": "Prochaine mise à jour"
+  },
+  "sectionMenu": {
+    "message": "Paramètres"
+  },
+  "exampleResults": {
+    "message": "Exemples de résultats de recherche"
+  },
+  "exampleReason": {
+    "message": "Boutons de téléchargement trompeurs"
+  },
+  "warningOff": {
+    "message": "Le navigateur ouvre les sites signalés sans marquer de pause."
+  },
+  "alwaysVisible": {
+    "message": "Les évaluations de sécurité et les avertissements restent visibles dans la fenêtre contextuelle."
+  },
+  "themeSystem": {
+    "message": "Système"
+  },
+  "themeLight": {
+    "message": "Clair"
+  },
+  "themeDark": {
+    "message": "Sombre"
+  },
+  "previewNote": {
+    "message": "Utilisez le mot de passe pour extraire les fichiers."
+  },
+  "appearanceHint": {
+    "message": "Choisissez les informations à afficher à côté de l’évaluation de sécurité."
+  },
+  "guideHint": {
+    "message": "Afficher le guide et la section de chaque site."
+  },
+  "tagsHint": {
+    "message": "Afficher la qualité vidéo et les options audio et de sous-titrage."
+  },
+  "notesHint": {
+    "message": "Charger les conseils de FMHY lorsqu’ils sont disponibles."
+  },
+  "passwordHint": {
+    "message": "Afficher les mots de passe publics pour les téléchargements."
+  },
+  "inviteHint": {
+    "message": "Afficher les codes d’invitation du guide."
+  },
+  "removedHint": {
+    "message": "Afficher un avis pendant 30 jours après la disparition d’une entrée."
+  },
+  "newLabel": {
+    "message": "Badges « NOUVEAU »"
+  },
+  "unsavedChanges": {
+    "message": "Modifications non enregistrées"
   }
 }

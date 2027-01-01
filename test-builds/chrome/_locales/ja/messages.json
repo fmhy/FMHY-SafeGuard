@@ -456,5 +456,122 @@
   "newBadgeTitle": {
     "message": "最近FMHYに追加されました。別の安全性評価ではありません。",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "概要"
+  },
+  "general": {
+    "message": "一般"
+  },
+  "protection": {
+    "message": "保護"
+  },
+  "myDomains": {
+    "message": "マイドメイン"
+  },
+  "livePreview": {
+    "message": "ライブプレビュー"
+  },
+  "exampleStreaming": {
+    "message": "ストリーミング"
+  },
+  "exampleArchive": {
+    "message": "アーカイブ"
+  },
+  "exampleCommunity": {
+    "message": "コミュニティ"
+  },
+  "exampleRemoved": {
+    "message": "削除済み"
+  },
+  "exampleOnly": {
+    "message": "サンプルデータです。設定を変更すると、効果を確認できます。"
+  },
+  "addDomain": {
+    "message": "ドメインを追加"
+  },
+  "removeDomain": {
+    "message": "削除"
+  },
+  "editList": {
+    "message": "一括編集"
+  },
+  "invalidDomain": {
+    "message": "有効なドメインを入力してください。"
+  },
+  "trustedLabel": {
+    "message": "信頼できる"
+  },
+  "untrustedLabel": {
+    "message": "信頼できない"
+  },
+  "saveError": {
+    "message": "設定を保存できませんでした。もう一度お試しください。"
+  },
+  "loadError": {
+    "message": "設定を読み込めませんでした。"
+  },
+  "noTime": {
+    "message": "まだです"
+  },
+  "pendingUpdate": {
+    "message": "更新待ち"
+  },
+  "nextCheck": {
+    "message": "次回の更新"
+  },
+  "sectionMenu": {
+    "message": "設定"
+  },
+  "exampleResults": {
+    "message": "検索結果の例"
+  },
+  "exampleReason": {
+    "message": "誤解を招くダウンロードボタン"
+  },
+  "warningOff": {
+    "message": "ブラウザは警告対象のサイトを一時停止せずに開きます。"
+  },
+  "alwaysVisible": {
+    "message": "安全性評価と警告はポップアップに常に表示されます。"
+  },
+  "themeSystem": {
+    "message": "システム"
+  },
+  "themeLight": {
+    "message": "ライト"
+  },
+  "themeDark": {
+    "message": "ダーク"
+  },
+  "previewNote": {
+    "message": "パスワードを使ってファイルを解凍してください。"
+  },
+  "appearanceHint": {
+    "message": "安全性評価と一緒に表示する情報を選択してください。"
+  },
+  "guideHint": {
+    "message": "各サイトが掲載されているガイドとセクションを表示します。"
+  },
+  "tagsHint": {
+    "message": "動画の画質と音声・字幕の選択肢を表示します。"
+  },
+  "notesHint": {
+    "message": "FMHYに案内がある場合は読み込みます。"
+  },
+  "passwordHint": {
+    "message": "ダウンロード用に公開されているパスワードを表示します。"
+  },
+  "inviteHint": {
+    "message": "ガイドに記載された招待コードを表示します。"
+  },
+  "removedHint": {
+    "message": "掲載が終了してから30日間、お知らせを表示します。"
+  },
+  "newLabel": {
+    "message": "「新着」バッジ"
+  },
+  "unsavedChanges": {
+    "message": "未保存の変更"
   }
 }

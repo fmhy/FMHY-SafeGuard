@@ -456,5 +456,122 @@
   "newBadgeTitle": {
     "message": "Recently added to FMHY. This is not a separate safety rating.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Overview"
+  },
+  "general": {
+    "message": "General"
+  },
+  "protection": {
+    "message": "Protection"
+  },
+  "myDomains": {
+    "message": "My domains"
+  },
+  "livePreview": {
+    "message": "Live preview"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Archive"
+  },
+  "exampleCommunity": {
+    "message": "Community"
+  },
+  "exampleRemoved": {
+    "message": "Removed"
+  },
+  "exampleOnly": {
+    "message": "Sample data. Change a setting to see its effect."
+  },
+  "addDomain": {
+    "message": "Add domain"
+  },
+  "removeDomain": {
+    "message": "Remove"
+  },
+  "editList": {
+    "message": "Bulk edit"
+  },
+  "invalidDomain": {
+    "message": "Enter a valid domain."
+  },
+  "trustedLabel": {
+    "message": "Trusted"
+  },
+  "untrustedLabel": {
+    "message": "Untrusted"
+  },
+  "saveError": {
+    "message": "Could not save settings. Please try again."
+  },
+  "loadError": {
+    "message": "Could not load settings."
+  },
+  "noTime": {
+    "message": "Not yet"
+  },
+  "pendingUpdate": {
+    "message": "Update pending"
+  },
+  "nextCheck": {
+    "message": "Next update"
+  },
+  "sectionMenu": {
+    "message": "Settings"
+  },
+  "exampleResults": {
+    "message": "Example search results"
+  },
+  "exampleReason": {
+    "message": "Misleading download buttons"
+  },
+  "warningOff": {
+    "message": "The browser opens flagged sites without pausing."
+  },
+  "alwaysVisible": {
+    "message": "Safety ratings and warnings stay visible in the popup."
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "previewNote": {
+    "message": "Use the password to extract the files."
+  },
+  "appearanceHint": {
+    "message": "Choose what appears alongside the safety rating."
+  },
+  "guideHint": {
+    "message": "Show the guide and section for each site."
+  },
+  "tagsHint": {
+    "message": "Show video quality, audio and subtitle options."
+  },
+  "notesHint": {
+    "message": "Load guidance from FMHY when available."
+  },
+  "passwordHint": {
+    "message": "Show public passwords for downloads."
+  },
+  "inviteHint": {
+    "message": "Show invitation codes from the guide."
+  },
+  "removedHint": {
+    "message": "Show a notice for 30 days after a listing disappears."
+  },
+  "newLabel": {
+    "message": "NEW badges"
+  },
+  "unsavedChanges": {
+    "message": "Unsaved changes"
   }
 }

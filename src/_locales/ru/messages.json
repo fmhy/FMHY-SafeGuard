@@ -456,5 +456,122 @@
   "newBadgeTitle": {
     "message": "Недавно добавлено в FMHY. Это не отдельная оценка безопасности.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Обзор"
+  },
+  "general": {
+    "message": "Общие"
+  },
+  "protection": {
+    "message": "Защита"
+  },
+  "myDomains": {
+    "message": "Мои домены"
+  },
+  "livePreview": {
+    "message": "Предпросмотр в реальном времени"
+  },
+  "exampleStreaming": {
+    "message": "Стриминг"
+  },
+  "exampleArchive": {
+    "message": "Архив"
+  },
+  "exampleCommunity": {
+    "message": "Сообщество"
+  },
+  "exampleRemoved": {
+    "message": "Удалено"
+  },
+  "exampleOnly": {
+    "message": "Пример данных. Измените настройку, чтобы увидеть результат."
+  },
+  "addDomain": {
+    "message": "Добавить домен"
+  },
+  "removeDomain": {
+    "message": "Удалить"
+  },
+  "editList": {
+    "message": "Массовое редактирование"
+  },
+  "invalidDomain": {
+    "message": "Введите корректный домен."
+  },
+  "trustedLabel": {
+    "message": "Надёжный"
+  },
+  "untrustedLabel": {
+    "message": "Ненадёжный"
+  },
+  "saveError": {
+    "message": "Не удалось сохранить настройки. Повторите попытку."
+  },
+  "loadError": {
+    "message": "Не удалось загрузить настройки."
+  },
+  "noTime": {
+    "message": "Пока нет"
+  },
+  "pendingUpdate": {
+    "message": "Ожидается обновление"
+  },
+  "nextCheck": {
+    "message": "Следующее обновление"
+  },
+  "sectionMenu": {
+    "message": "Настройки"
+  },
+  "exampleResults": {
+    "message": "Примеры результатов поиска"
+  },
+  "exampleReason": {
+    "message": "Кнопки скачивания, вводящие в заблуждение"
+  },
+  "warningOff": {
+    "message": "Браузер открывает отмеченные сайты без паузы."
+  },
+  "alwaysVisible": {
+    "message": "Оценки безопасности и предупреждения всегда видны во всплывающем окне."
+  },
+  "themeSystem": {
+    "message": "Системная"
+  },
+  "themeLight": {
+    "message": "Светлая"
+  },
+  "themeDark": {
+    "message": "Тёмная"
+  },
+  "previewNote": {
+    "message": "Используйте пароль для распаковки файлов."
+  },
+  "appearanceHint": {
+    "message": "Выберите, что показывать рядом с оценкой безопасности."
+  },
+  "guideHint": {
+    "message": "Показывать руководство и раздел для каждого сайта."
+  },
+  "tagsHint": {
+    "message": "Показывать качество видео, варианты озвучки и субтитров."
+  },
+  "notesHint": {
+    "message": "Загружать рекомендации FMHY, если они доступны."
+  },
+  "passwordHint": {
+    "message": "Показывать общедоступные пароли для скачивания."
+  },
+  "inviteHint": {
+    "message": "Показывать коды приглашений из руководства."
+  },
+  "removedHint": {
+    "message": "Показывать уведомление в течение 30 дней после исчезновения записи."
+  },
+  "newLabel": {
+    "message": "Метки «НОВОЕ»"
+  },
+  "unsavedChanges": {
+    "message": "Несохранённые изменения"
   }
 }

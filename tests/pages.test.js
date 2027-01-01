@@ -520,3 +520,28 @@ test("popup preferences hide optional details without losing links, stars or war
     /Reported malware/,
   );
 });
+test("guide navigation previews changes and saves personal domains", async (t) => {
+  const browser = createBrowser(
+    memoryStorage({ userTrustedDomains: ["old.example"] }),
+  );
+  const env = await page("settings-page", browser);
+  t.after(() => env.window.close());
+  const el = (id) => env.document.getElementById(id);
+  el("nav-popupAppearance").click();
+  assert.equal(el("popupAppearance").hidden, false);
+  el("showFeatureTagsToggle").click();
+  assert.equal(el("tags").hidden, true);
+  el("showPasswordsToggle").click();
+  assert.equal(el("example").value, "archive");
+  assert.ok(el("passwordSample").hidden);
+  el("nav-myDomains").click();
+  el("domain").value = "new.example";
+  el("addDomain").click();
+  el("saveSettings").click();
+  await settle();
+  assert.deepEqual(browser.storage.data.userTrustedDomains, [
+    "old.example",
+    "new.example",
+  ]);
+  assert.equal(browser.storage.data.showPasswords, false);
+});

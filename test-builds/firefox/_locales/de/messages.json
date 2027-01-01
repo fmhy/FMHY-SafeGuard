@@ -456,5 +456,122 @@
   "newBadgeTitle": {
     "message": "Kürzlich zu FMHY hinzugefügt. Dies ist keine eigene Sicherheitsbewertung.",
     "description": "Tooltip for the NEW pill"
+  },
+  "overview": {
+    "message": "Übersicht"
+  },
+  "general": {
+    "message": "Allgemein"
+  },
+  "protection": {
+    "message": "Schutz"
+  },
+  "myDomains": {
+    "message": "Meine Domains"
+  },
+  "livePreview": {
+    "message": "Live-Vorschau"
+  },
+  "exampleStreaming": {
+    "message": "Streaming"
+  },
+  "exampleArchive": {
+    "message": "Archiv"
+  },
+  "exampleCommunity": {
+    "message": "Community"
+  },
+  "exampleRemoved": {
+    "message": "Entfernt"
+  },
+  "exampleOnly": {
+    "message": "Beispieldaten. Ändere eine Einstellung, um die Auswirkungen zu sehen."
+  },
+  "addDomain": {
+    "message": "Domain hinzufügen"
+  },
+  "removeDomain": {
+    "message": "Entfernen"
+  },
+  "editList": {
+    "message": "Mehrere bearbeiten"
+  },
+  "invalidDomain": {
+    "message": "Gib eine gültige Domain ein."
+  },
+  "trustedLabel": {
+    "message": "Vertrauenswürdig"
+  },
+  "untrustedLabel": {
+    "message": "Nicht vertrauenswürdig"
+  },
+  "saveError": {
+    "message": "Die Einstellungen konnten nicht gespeichert werden. Versuche es erneut."
+  },
+  "loadError": {
+    "message": "Die Einstellungen konnten nicht geladen werden."
+  },
+  "noTime": {
+    "message": "Noch nicht"
+  },
+  "pendingUpdate": {
+    "message": "Aktualisierung ausstehend"
+  },
+  "nextCheck": {
+    "message": "Nächste Aktualisierung"
+  },
+  "sectionMenu": {
+    "message": "Einstellungen"
+  },
+  "exampleResults": {
+    "message": "Beispielhafte Suchergebnisse"
+  },
+  "exampleReason": {
+    "message": "Irreführende Download-Schaltflächen"
+  },
+  "warningOff": {
+    "message": "Der Browser öffnet markierte Websites ohne Zwischenstopp."
+  },
+  "alwaysVisible": {
+    "message": "Sicherheitsbewertungen und Warnungen bleiben im Pop-up sichtbar."
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Hell"
+  },
+  "themeDark": {
+    "message": "Dunkel"
+  },
+  "previewNote": {
+    "message": "Verwende das Passwort, um die Dateien zu entpacken."
+  },
+  "appearanceHint": {
+    "message": "Wähle aus, was neben der Sicherheitsbewertung angezeigt wird."
+  },
+  "guideHint": {
+    "message": "Für jede Website den Leitfaden und den Abschnitt anzeigen."
+  },
+  "tagsHint": {
+    "message": "Videoqualität sowie Audio- und Untertiteloptionen anzeigen."
+  },
+  "notesHint": {
+    "message": "Hinweise von FMHY laden, falls verfügbar."
+  },
+  "passwordHint": {
+    "message": "Öffentliche Passwörter für Downloads anzeigen."
+  },
+  "inviteHint": {
+    "message": "Einladungscodes aus dem Leitfaden anzeigen."
+  },
+  "removedHint": {
+    "message": "Nach dem Entfernen eines Eintrags 30 Tage lang einen Hinweis anzeigen."
+  },
+  "newLabel": {
+    "message": "„NEU“-Markierungen"
+  },
+  "unsavedChanges": {
+    "message": "Ungespeicherte Änderungen"
   }
 }
