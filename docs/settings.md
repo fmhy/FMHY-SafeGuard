@@ -22,7 +22,7 @@ Choose separate colors for trusted and untrusted results. Reset either color ind
 
 ## Popup Appearance
 
-Switch between examples to preview optional details. You can hide NEW badges, guide sections, feature tags, notes, public passwords, invite codes or recent removals. Safety warnings and recommendations stay visible. The preview uses sample values. Notes appear automatically from the local copy included with SafeGuard. They work offline and are updated with extension releases. Turn off notes to hide them.
+Switch between examples to preview optional details. You can hide NEW badges, guide sections, feature tags, notes, public passwords, invite codes or recent removals. Safety warnings and recommendations stay visible. The preview uses sample values. Notes appear automatically, even offline. Automatic and manual list updates also check for a single file containing all notes. Opening a popup never requests a note from GitHub. If an update fails, SafeGuard keeps the last valid copy or uses the bundled notes. Turn off notes to hide them and skip future checks until re-enabled.
 
 ![Popup controls and example listing](../assets/settings-150/popupAppearance.png)
 

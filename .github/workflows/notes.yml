@@ -1,0 +1,38 @@
+name: Refresh FMHY notes
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency: fmhy-notes-feed
+jobs:
+  notes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build from the latest official notes revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref=$(gh api 'repos/fmhy/edit/commits?path=docs/.vitepress/notes&per_page=1' --jq '.[0].sha')
+          node tools/bundle-notes.mjs "$ref"
+      - name: Publish only the validated snapshot
+        run: |
+          if git ls-remote --exit-code origin refs/heads/notes-data; then
+            git fetch origin refs/heads/notes-data
+            git worktree add -b notes-data ../feed FETCH_HEAD
+          else
+            git worktree add --orphan -b notes-data ../feed
+          fi
+          cp src/res/fmhy-notes.json ../feed/fmhy-notes.json
+          cd ../feed
+          git add fmhy-notes.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update FMHY notes'
+          git push origin HEAD:refs/heads/notes-data

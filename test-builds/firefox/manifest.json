@@ -105,6 +105,7 @@
             "js/guide-parser.js",
             "js/site-metadata.js",
             "js/curated-resources.js",
+            "js/notes.js",
             "js/catalogue.js",
             "js/toolbar.js",
             "js/background.js"

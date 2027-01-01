@@ -1,5 +1,5 @@
 {
-  "source": "https://github.com/fmhy/edit/tree/5784e468855e0b16b3acbcd2877fbd8f6d07ca6b/docs/.vitepress/notes",
+  "source": "https://github.com/fmhy/edit/tree/100259d9d1772ee557483011f3dba645b262b882/docs/.vitepress/notes",
   "notes": {
     "1337x-ranks": "#### 1337x Ranks\n\n* ⬛ Black - Administrators\n* 🟩 Green - Moderators\n* 🟦 Blue - VIP Uploaders (Very Trusted)\n* 🟨 Yellow - Uploaders (Trusted)\n* 🟥 Red - Trial Uploaders\n* ⬜ Grey - Users",
     "1wave-note": "#### 1wave Note\r\n\r\nSite has AI Upscaled 4K on main 2 server, note this does not work on Firefox or Firefox Based Browser.",

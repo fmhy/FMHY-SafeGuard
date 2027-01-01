@@ -4,6 +4,7 @@ SafeGuard.createCatalogue = ({
   storage,
   fetch: fetchRemote,
   loadNotes,
+  refreshNotes,
   onUpdated = () => {},
 }) => {
   const config = SafeGuard.config;
@@ -409,6 +410,10 @@ SafeGuard.createCatalogue = ({
   function refresh({ waitForDates = true } = {}) {
     // Concurrent popup, startup and alarm requests share one complete refresh.
     if (!refreshPromise) {
+      // Optional notes must never delay safety checks or depend on list success.
+      refreshNotes?.().then((changed) => {
+        if (changed) bundledNotes = undefined;
+      });
       refreshPromise = (async () => {
         await datesReady;
         const prior = snapshot;

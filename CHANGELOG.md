@@ -14,7 +14,7 @@
 #### **Fixes and performance**
 
 - Search and filter personal domains, change their classification in place and resolve conflicting bulk edits before saving. Existing conflicts default to untrusted.
-- Reuse unchanged guides, reduce catalogue memory use and render large domain lists in batches. Notes appear automatically from a bundled copy, without a site-specific request to GitHub.
+- Reuse unchanged guides, reduce catalogue memory use and render large domain lists in batches. Notes appear automatically from local storage. Notes refresh with the lists without sending site-specific requests to GitHub.
 
 ## v1.4.7 (12/06/2026)
 

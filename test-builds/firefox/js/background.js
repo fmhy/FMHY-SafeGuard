@@ -7,6 +7,7 @@ if (typeof importScripts === "function") {
     "guide-parser.js",
     "site-metadata.js",
     "curated-resources.js",
+    "notes.js",
     "catalogue.js",
     "toolbar.js",
   );
@@ -22,16 +23,22 @@ if (typeof importScripts === "function") {
   const checkedTabUrls = new Map();
   const navigationVersions = new Map();
   const contextMenuId = "open-fmhy-net";
-  const catalogue = SafeGuard.createCatalogue({
+  const notes = SafeGuard.createNotes({
     storage,
     fetch,
-    loadNotes: async () => {
+    loadBundle: async () => {
       const response = await fetch(
         browserAPI.runtime.getURL("res/fmhy-notes.json"),
       );
       if (!response.ok) throw new Error("Could not read bundled notes");
       return (await response.json()).notes;
     },
+  });
+  const catalogue = SafeGuard.createCatalogue({
+    storage,
+    fetch,
+    loadNotes: notes.load,
+    refreshNotes: notes.refresh,
     onUpdated: notifyUpdated,
   });
   const ready = initialize();
