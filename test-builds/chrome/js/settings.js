@@ -108,7 +108,22 @@ SafeGuard.settings = (() => {
     badge.style.cursor = "help";
     badge.setAttribute("aria-label", `${badge.textContent}: ${date}`);
     let tip;
+    let hovered = false;
+    function enter() {
+      hovered = true;
+      show();
+    }
+    function leave({ relatedTarget }) {
+      if (
+        relatedTarget?.nodeType &&
+        (badge.contains(relatedTarget) || tip?.contains(relatedTarget))
+      )
+        return;
+      hovered = false;
+      if (document.activeElement !== badge) hide();
+    }
     function hide() {
+      hovered = false;
       tip?.remove();
       tip = null;
       window.removeEventListener("scroll", hide, true);
@@ -128,7 +143,7 @@ SafeGuard.settings = (() => {
       tip = document.createElement("div");
       tip.className = "fmhy-date-tip";
       tip.setAttribute("role", "tooltip");
-      tip.style.cssText = `all: initial; position: fixed; z-index: 2147483647; pointer-events: none;
+      tip.style.cssText = `all: initial; position: fixed; z-index: 2147483647; pointer-events: auto;
         background: ${surface}; border: 1px solid ${edge}; border-radius: 8px;
         padding: 8px 12px; color: ${muted}; text-align:center; font: 13px/1.5 system-ui, sans-serif;
         box-shadow: 0 4px 12px #0003; width: max-content; max-width: calc(100vw - 40px);`;
@@ -159,7 +174,13 @@ SafeGuard.settings = (() => {
         background:${surface}; border:1px solid ${edge}; border-width:1px 0 0 1px;
         left:clamp(10px, ${center - left - 6}px, 100% - 20px); ${flip ? "bottom" : "top"}:-5px;
         transform:rotate(${flip ? 225 : 45}deg); pointer-events:none;`;
-      tip.append(arrow);
+      // Bridge the gap so even a slow pointer can reach the tooltip.
+      const bridge = document.createElement("span");
+      bridge.style.cssText = `all: initial; position: absolute; left: 0; right: 0;
+        height: 11px; ${flip ? "top" : "bottom"}: 100%;`;
+      tip.append(arrow, bridge);
+      tip.addEventListener("mouseenter", enter);
+      tip.addEventListener("mouseleave", leave);
       if (!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
         tip.animate?.([{ opacity: 0 }, { opacity: 1 }], {
           duration: 120,
@@ -170,10 +191,12 @@ SafeGuard.settings = (() => {
       window.addEventListener("resize", hide);
       document.addEventListener("keydown", dismiss);
     }
-    badge.addEventListener("mouseenter", show);
+    badge.addEventListener("mouseenter", enter);
     badge.addEventListener("focus", show);
-    badge.addEventListener("mouseleave", hide);
-    badge.addEventListener("blur", hide);
+    badge.addEventListener("mouseleave", leave);
+    badge.addEventListener("blur", () => {
+      if (!hovered) hide();
+    });
   }
 
   function isNewListing(firstSeen, now = Date.now()) {
