@@ -4,6 +4,8 @@
 
 ## v1.5.0 (01/01/2027)
 
+🎉 Happy New Year! Thanks for using SafeGuard and helping us make it better. Here’s to a safer 2027!
+
 #### **What's new**
 
 - See FMHY Superstars separately from ordinary stars, and open a listing's guide section from the popup ([#103](https://github.com/fmhy/FMHY-SafeGuard/issues/103), [#104](https://github.com/fmhy/FMHY-SafeGuard/issues/104)). Stars are recommendations, not safety ratings.
