@@ -1,4 +1,16 @@
 {
+  "password": {
+    "message": "Password"
+  },
+  "inviteCode": {
+    "message": "Invite code"
+  },
+  "copyValue": {
+    "message": "Copy"
+  },
+  "unsafeBanner": {
+    "message": "FMHY Unsafe Site"
+  },
   "recommendations": {
     "message": "Recommendations & recent additions"
   },
@@ -482,7 +494,40 @@
     "message": "Protection"
   },
   "myDomains": {
-    "message": "My domains"
+    "message": "Domain Management"
+  },
+  "domainSearch": {
+    "message": "Search domains"
+  },
+  "allDomains": {
+    "message": "All domains"
+  },
+  "emptyDomains": {
+    "message": "No personal domains yet. Add a domain above or paste a list in Bulk edit."
+  },
+  "noMatches": {
+    "message": "No matching domains."
+  },
+  "domainConflict": {
+    "message": "This domain appears in both lists. Choose one classification before saving."
+  },
+  "domainRating": {
+    "message": "Domain classification"
+  },
+  "resetColor": {
+    "message": "Reset color"
+  },
+  "sampleSafeTitle": {
+    "message": "Digital library"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Download mirror"
+  },
+  "sampleOnly": {
+    "message": "Example only"
+  },
+  "domainName": {
+    "message": "Domain name"
   },
   "livePreview": {
     "message": "Live preview"

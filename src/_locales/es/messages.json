@@ -1,4 +1,16 @@
 {
+  "password": {
+    "message": "Contraseña"
+  },
+  "inviteCode": {
+    "message": "Código de invitación"
+  },
+  "copyValue": {
+    "message": "Copiar"
+  },
+  "unsafeBanner": {
+    "message": "FMHY: sitio inseguro"
+  },
   "recommendations": {
     "message": "Recomendaciones y novedades"
   },
@@ -482,7 +494,40 @@
     "message": "Protección"
   },
   "myDomains": {
-    "message": "Mis dominios"
+    "message": "Gestión de dominios"
+  },
+  "domainSearch": {
+    "message": "Buscar dominios"
+  },
+  "allDomains": {
+    "message": "Todos los dominios"
+  },
+  "emptyDomains": {
+    "message": "Aún no hay dominios personales. Añade un dominio arriba o pega una lista en «Editar en bloque»."
+  },
+  "noMatches": {
+    "message": "No hay dominios que coincidan."
+  },
+  "domainConflict": {
+    "message": "Este dominio aparece en ambas listas. Elige una sola clasificación antes de guardar."
+  },
+  "domainRating": {
+    "message": "Clasificación del dominio"
+  },
+  "resetColor": {
+    "message": "Restablecer color"
+  },
+  "sampleSafeTitle": {
+    "message": "Biblioteca digital"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Servidor espejo de descargas"
+  },
+  "sampleOnly": {
+    "message": "Solo un ejemplo"
+  },
+  "domainName": {
+    "message": "Nombre de dominio"
   },
   "livePreview": {
     "message": "Vista previa en tiempo real"

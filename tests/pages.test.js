@@ -608,3 +608,43 @@ test("header theme picker syncs with General, dismisses and persists", async (t)
   await settle();
   assert.equal(browser.storage.data.theme, "amoled");
 });
+test("settings previews mirror protection, link colors, independent banners and resets", async (t) => {
+  const browser = createBrowser(
+    memoryStorage({
+      trustedColor: "#abcdef",
+      lastUpdated: new Date().toISOString(),
+      updateFrequency: "weekly",
+    }),
+  );
+  const env = await page("settings-page", browser);
+  t.after(() => env.window.close());
+  const get = (id) => env.document.getElementById(id);
+  assert.ok(get("generalNext").textContent);
+  assert.equal(get("generalNext").textContent, get("updateStatus").textContent);
+  assert.match(get("safeMark").style.textShadow, /abcdef/);
+  get("resetTrusted").click();
+  assert.equal(get("trustedColor").value, "#32cd32");
+  assert.match(get("safeMark").style.textShadow, /32cd32/);
+  get("highlightUntrustedToggle").click();
+  assert.equal(get("unsafeMark").style.textShadow, "");
+  assert.ok(env.document.querySelector(".fmhy-unsafe-badge"));
+  get("showWarningBannersToggle").click();
+  assert.equal(env.document.querySelector(".fmhy-unsafe-badge"), null);
+  get("warningToggle").click();
+  assert.equal(get("warningExample").hidden, true);
+  assert.equal(get("warningOff").hidden, false);
+});
+test("conflicting bulk edits cannot persist from another section", async (t) => {
+  const browser = createBrowser(
+    memoryStorage({ userTrustedDomains: ["library.example"] }),
+  );
+  const env = await page("settings-page", browser);
+  t.after(() => env.window.close());
+  const get = (id) => env.document.getElementById(id);
+  get("untrustedDomains").value = "library.example";
+  get("saveSettings").click();
+  await settle();
+  assert.equal(get("myDomains").hidden, false);
+  assert.ok(!browser.storage.data.userUntrustedDomains?.length);
+  assert.ok(get("domainFeedback").textContent);
+});

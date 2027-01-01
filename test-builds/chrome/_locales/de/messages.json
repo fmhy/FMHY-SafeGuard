@@ -1,4 +1,16 @@
 {
+  "password": {
+    "message": "Passwort"
+  },
+  "inviteCode": {
+    "message": "Einladungscode"
+  },
+  "copyValue": {
+    "message": "Kopieren"
+  },
+  "unsafeBanner": {
+    "message": "FMHY: Unsichere Website"
+  },
   "recommendations": {
     "message": "Empfehlungen und Neuzugänge"
   },
@@ -482,7 +494,40 @@
     "message": "Schutz"
   },
   "myDomains": {
-    "message": "Meine Domains"
+    "message": "Domainverwaltung"
+  },
+  "domainSearch": {
+    "message": "Domains suchen"
+  },
+  "allDomains": {
+    "message": "Alle Domains"
+  },
+  "emptyDomains": {
+    "message": "Noch keine persönlichen Domains. Füge oben eine Domain hinzu oder füge unter „Mehrere bearbeiten“ eine Liste ein."
+  },
+  "noMatches": {
+    "message": "Keine passenden Domains."
+  },
+  "domainConflict": {
+    "message": "Diese Domain steht auf beiden Listen. Wähle vor dem Speichern nur eine Einstufung aus."
+  },
+  "domainRating": {
+    "message": "Domain-Einstufung"
+  },
+  "resetColor": {
+    "message": "Farbe zurücksetzen"
+  },
+  "sampleSafeTitle": {
+    "message": "Digitale Bibliothek"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Download-Spiegelserver"
+  },
+  "sampleOnly": {
+    "message": "Nur ein Beispiel"
+  },
+  "domainName": {
+    "message": "Domainname"
   },
   "livePreview": {
     "message": "Live-Vorschau"

@@ -117,54 +117,27 @@ document.addEventListener("DOMContentLoaded", async () => {
       markDirty();
     };
   const domainIds = ["trustedDomains", "untrustedDomains"];
-  const domains = (id) => parseDomainList(element(id).value);
-  function renderList() {
-    const list = element("domainList");
-    list.replaceChildren();
-    for (const id of domainIds) {
-      const trusted = id === domainIds[0];
-      for (const host of domains(id)) {
-        const row = document.createElement("div");
-        row.className = "row domain";
-        const label = document.createElement("b");
-        label.textContent = host;
-        const rating = document.createElement("span");
-        rating.className = trusted ? "good" : "bad";
-        rating.textContent = tr(trusted ? "trustedLabel" : "untrustedLabel");
-        const remove = document.createElement("button");
-        remove.textContent = tr("removeDomain");
-        remove.setAttribute("aria-label", `${remove.textContent}: ${host}`);
-        remove.onclick = () => {
-          element(id).value = domains(id)
-            .filter((name) => name !== host)
-            .join("\n");
-          renderList();
-          markDirty();
-        };
-        row.append(label, rating, remove);
-        list.append(row);
-      }
-    }
+  const { renderList, validate } = SafeGuard.domainEditor.init({
+    element,
+    tr,
+    markDirty,
+  });
+  const previewLinks = SafeGuard.createLinkRenderer(() => ({
+    trustedColor: element("trustedColor").value,
+    untrustedColor: element("untrustedColor").value,
+    unsafeLabel: tr("unsafeBanner"),
+  }));
+  for (const [button, id] of [
+    ["resetTrusted", "trustedColor"],
+    ["resetUntrusted", "untrustedColor"],
+  ]) {
+    element(button).onclick = () => {
+      element(id).value = SafeGuard.settings.defaults[id];
+      element(id).dispatchEvent(new Event("input"));
+    };
   }
-  const domain = element("domain");
-  domain.oninput = () => domain.setCustomValidity("");
-  element("domainForm").onsubmit = (event) => {
-    event.preventDefault();
-    const [host] = parseDomainList(domain.value);
-    if (!host) {
-      domain.setCustomValidity(tr("invalidDomain"));
-      domain.reportValidity();
-      return;
-    }
-    for (const id of domainIds) {
-      const entries = domains(id).filter((name) => name !== host);
-      if (id === element("rating").value) entries.push(host);
-      element(id).value = entries.join("\n");
-    }
-    domain.value = "";
-    renderList();
-    markDirty();
-  };
+  SafeGuard.pageUi.showCopyableValue("password", "demo");
+  SafeGuard.pageUi.showCopyableValue("invite-code", "DEMO");
   const example = element("example");
   const scenarios = {
     showNewBadgesToggle: "streaming",
@@ -211,17 +184,18 @@ document.addEventListener("DOMContentLoaded", async () => {
       scenario !== "archive" || !enabled("showNotes");
     element("inviteSample").hidden =
       scenario !== "community" || !enabled("showInviteCodes");
-    element("safeMark").hidden = !enabled("highlightTrusted");
-    element("unsafeMark").hidden = !enabled("highlightUntrusted");
-    element("safeMark").style.backgroundColor = element("trustedColor").value;
-    element("unsafeMark").style.backgroundColor =
-      element("untrustedColor").value;
-    element("banner").hidden = !enabled("showWarningBanners");
+    const safe = element("safeMark"),
+      unsafe = element("unsafeMark");
+    previewLinks.clear(safe);
+    previewLinks.clear(unsafe);
+    if (enabled("highlightTrusted"))
+      previewLinks.highlightLink(safe, "trusted");
+    if (enabled("highlightUntrusted"))
+      previewLinks.highlightLink(unsafe, "untrusted");
+    if (enabled("showWarningBanners"))
+      previewLinks.addWarningBanner(unsafe, tr("exampleReason"));
     element("warningExample").hidden = !enabled("warning");
-    window.i18n.renderSanitizedMarkup(
-      element("warningSample"),
-      tr(enabled("warning") ? "statusUnsafe" : "warningOff", "mirror.example"),
-    );
+    element("warningOff").hidden = enabled("warning");
   }
   example.onchange = renderPreview;
   let revision = 0;
@@ -277,6 +251,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         next && next <= Date.now() ? tr("pendingUpdate") : formatDate(next);
     } catch {
       updateStatus.textContent = tr("loadError");
+    } finally {
+      element("generalNext").textContent = updateStatus.textContent;
     }
   }
   const countDefaults = {
@@ -349,6 +325,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   saveButton.addEventListener("click", async () => {
+    if (!validate()) {
+      navigate("myDomains");
+      element("myDomains").querySelector("details").open = true;
+      element("domainFeedback").focus();
+      return;
+    }
     saveButton.disabled = true;
     const saving = revision;
     try {

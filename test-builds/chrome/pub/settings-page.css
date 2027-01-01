@@ -234,7 +234,7 @@ p {
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: minmax(0, 1fr) 362px;
   gap: 26px;
   align-items: start;
   margin-top: 26px;
@@ -260,7 +260,7 @@ b {
   font-weight: 610;
 }
 .sub {
-  font-size: 12.5px;
+  font-size: 13px;
   display: block;
   margin-top: 3px;
 }
@@ -371,7 +371,7 @@ input:checked:before {
 }
 .single {
   margin-top: 26px;
-  max-width: 810px;
+  max-width: 820px;
 }
 .single .row {
   flex-wrap: wrap;
@@ -521,22 +521,16 @@ h2 {
 .result:last-child {
   border: none;
 }
-.result b {
+.result > span[id] {
   display: block;
   color: var(--blue);
   margin-top: 3px;
   font-size: 16px;
 }
-.result i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 7px;
-  border-radius: 50%;
-}
+
 .swatch {
-  height: 36px;
-  width: 48px;
+  height: 44px;
+  width: 62px;
   border: 0;
   background: none;
 }
@@ -896,7 +890,7 @@ body[data-theme="light"] .cards b {
     transform: rotate(360deg);
   }
 }
-@media (max-width: 810px) {
+@media (max-width: 820px) {
   .cards,
   .supp {
     gap: 6px;
@@ -968,5 +962,191 @@ body[data-theme="light"] .cards b {
 @media (max-width: 740px) {
   .save {
     position: static;
+  }
+}
+.schedule {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 14px;
+}
+.mini {
+  box-shadow: inset 0 0 0 1px #8884;
+  padding-left: 26%;
+  background-image: linear-gradient(
+    to right,
+    #8882 19%,
+    transparent 19%
+  ) !important;
+}
+.mini:after {
+  box-shadow: 0 8px #8884;
+  height: 3px;
+}
+.warningFrame {
+  padding: 18px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+#warningExample {
+  margin: 10px auto;
+  max-width: 480px;
+  line-height: 1.6;
+}
+#warningExample img,
+#warningExample b {
+  display: block;
+  margin: 9px auto;
+}
+#warningExample b {
+  font-size: 18px;
+}
+#warningExample strong {
+  color: #f77;
+}
+body[data-theme="light"] #warningExample strong {
+  color: #b22222;
+}
+.exampleReason {
+  padding: 10px;
+  background: #ff444412;
+  border-left: 3px solid #ef5555;
+  border-radius: 6px;
+  margin: 16px 0;
+}
+.exampleActions,
+.domainTools,
+.note > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.exampleActions span {
+  background: var(--chip);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.exampleActions span:last-child {
+  background: #be3636;
+  color: white;
+}
+#warningOff {
+  margin: 14px 0;
+  color: var(--muted);
+}
+.colorRow label {
+  flex: 1;
+}
+.colorRow button,
+.domain button {
+  color: var(--accent);
+  background: var(--tint);
+}
+.result {
+  isolation: isolate;
+  color: var(--muted);
+  font-size: 13px;
+}
+.result .fmhy-unsafe-badge {
+  margin-top: 8px;
+  max-width: 100%;
+}
+#linkHighlighting {
+  padding-bottom: 22px;
+}
+.stage .line {
+  margin-bottom: 16px;
+}
+.canvas .popup {
+  font-size: 14px;
+}
+.note > div {
+  justify-content: space-between;
+}
+.note button {
+  background: var(--panel);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.note button.copied svg {
+  display: none;
+}
+.note button.copied:after {
+  content: "✓";
+}
+.domainTools {
+  justify-content: space-between;
+  align-items: end;
+  margin: 18px 0;
+}
+.domainTools label {
+  flex: 1;
+  min-width: min(100%, 180px);
+  font-size: 13px;
+  color: var(--muted);
+}
+#domainSearch {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: text;
+}
+#domainFilter {
+  max-width: 100%;
+}
+#domainFeedback:not(:empty) {
+  border-left: 3px solid #f66;
+  background: #ff444415;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+#domainList {
+  padding: 12px 0;
+  border-block: 1px solid var(--border);
+}
+#domainList .domain select {
+  margin-left: auto;
+}
+#domainList b {
+  overflow-wrap: anywhere;
+}
+#myDomains details label {
+  display: block;
+  margin-top: 16px;
+}
+#myDomains details textarea {
+  margin-bottom: 22px;
+}
+@media (max-width: 560px) {
+  #domainList .domain b {
+    min-width: 100%;
+  }
+  #domainList .domain select {
+    margin-left: 0;
+  }
+  .colorRow label {
+    min-width: 100%;
+  }
+  .colorRow button {
+    max-width: 65%;
+  }
+  .canvas {
+    padding: 14px 8px;
+  }
+  .exampleActions span {
+    width: 100%;
   }
 }

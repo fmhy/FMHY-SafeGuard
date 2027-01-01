@@ -263,6 +263,11 @@
                 <option value="monthly" data-i18n="monthly">Monthly</option>
               </select>
             </label>
+            <div class="schedule">
+              <span data-i18n="nextCheck"></span>
+              ·
+              <span id="generalNext"></span>
+            </div>
           </div>
         </section>
         <section id="protection" hidden>
@@ -276,9 +281,24 @@
               <input id="warningToggle" type="checkbox" role="switch" />
             </label>
             <h2 data-i18n="livePreview"></h2>
-            <div class="block">
-              <b class="bad" id="warningSample"></b>
-              <p id="warningExample" data-i18n="exampleReason"></p>
+            <div class="warningFrame">
+              <small data-i18n="sampleOnly"></small>
+              <div id="warningExample">
+                <img src="../res/icons/unsafe.png" width="46" alt="" />
+                <b>mirror.example</b>
+                <div data-i18n-html="warningText"></div>
+                <div data-i18n="warningRecommendation"></div>
+                <div class="exampleReason">
+                  <strong data-i18n="reason"></strong>
+                  :
+                  <span data-i18n="exampleReason"></span>
+                </div>
+                <div class="exampleActions">
+                  <span data-i18n="goBack"></span>
+                  <span data-i18n="proceedAnyway"></span>
+                </div>
+              </div>
+              <p id="warningOff" data-i18n="warningOff"></p>
             </div>
             <p data-i18n="alwaysVisible"></p>
           </div>
@@ -311,25 +331,24 @@
                 role="switch"
               />
             </label>
-            <label class="row">
-              <span data-i18n="safeLinkColor"></span>
+            <div class="row colorRow">
+              <label for="trustedColor" data-i18n="safeLinkColor"></label>
               <input type="color" class="swatch" id="trustedColor" />
-            </label>
-            <label class="row">
-              <span data-i18n="unsafeLinkColor"></span>
+              <button id="resetTrusted" data-i18n="resetColor"></button>
+            </div>
+            <div class="row colorRow">
+              <label for="untrustedColor" data-i18n="unsafeLinkColor"></label>
               <input type="color" class="swatch" id="untrustedColor" />
-            </label>
+              <button id="resetUntrusted" data-i18n="resetColor"></button>
+            </div>
             <h2 data-i18n="exampleResults"></h2>
             <div class="result">
-              <i id="safeMark"></i>
               library.example
-              <b data-i18n="trustedLabel"></b>
+              <span id="safeMark" data-i18n="sampleSafeTitle"></span>
             </div>
             <div class="result">
-              <i id="unsafeMark"></i>
               mirror.example
-              <b data-i18n="untrustedLabel"></b>
-              <span id="banner" class="bad" data-i18n="exampleReason"></span>
+              <span id="unsafeMark" data-i18n="sampleUnsafeTitle"></span>
             </div>
           </div>
         </section>
@@ -435,8 +454,17 @@
                     <span data-i18n="tagAdToggle"></span>
                   </div>
                   <div class="note" id="passwordSample">
-                    <span data-i18n="showPasswords"></span>
-                    : demo
+                    <div id="password-container">
+                      <b data-i18n="password"></b>
+                      <button id="password-content">
+                        <span id="password-text"></span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <rect x="8" y="8" width="13" height="13" rx="2" />
+                          <path d="M16 5V3H3v13h2" />
+                        </svg>
+                        <span class="copyLabel" data-i18n="copyValue"></span>
+                      </button>
+                    </div>
                   </div>
                   <div
                     class="note"
@@ -444,8 +472,17 @@
                     data-i18n="previewNote"
                   ></div>
                   <div class="note" id="inviteSample">
-                    <span data-i18n="showInviteCodes"></span>
-                    : DEMO
+                    <div id="invite-code-container">
+                      <b data-i18n="inviteCode"></b>
+                      <button id="invite-code-content">
+                        <span id="invite-code-text"></span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <rect x="8" y="8" width="13" height="13" rx="2" />
+                          <path d="M16 5V3H3v13h2" />
+                        </svg>
+                        <span class="copyLabel" data-i18n="copyValue"></span>
+                      </button>
+                    </div>
                   </div>
                   <footer>
                     <span data-i18n="poweredBy"></span>
@@ -460,15 +497,17 @@
         <section id="myDomains" hidden>
           <h1 data-i18n="myDomains"></h1>
           <p data-i18n="domainManagementDescription"></p>
+          <span hidden id="domainNameLabel" data-i18n="domainName"></span>
+          <span hidden id="ratingLabel" data-i18n="domainRating"></span>
           <form class="row" id="domainForm">
             <input
               type="text"
               id="domain"
-              aria-labelledby="addDomain"
+              aria-labelledby="domainNameLabel"
               placeholder="example.org"
               required
             />
-            <select id="rating" aria-labelledby="addDomain">
+            <select id="rating" aria-labelledby="ratingLabel">
               <option value="trustedDomains" data-i18n="trustedLabel"></option>
               <option
                 value="untrustedDomains"
@@ -481,6 +520,22 @@
               data-i18n="addDomain"
             ></button>
           </form>
+          <p id="domainCounts"></p>
+          <div class="domainTools">
+            <label>
+              <span data-i18n="domainSearch"></span>
+              <input type="search" id="domainSearch" />
+            </label>
+            <select id="domainFilter" aria-labelledby="ratingLabel">
+              <option value="all" data-i18n="allDomains"></option>
+              <option value="trustedDomains" data-i18n="trustedLabel"></option>
+              <option
+                value="untrustedDomains"
+                data-i18n="untrustedLabel"
+              ></option>
+            </select>
+          </div>
+          <div id="domainFeedback" role="alert" tabindex="-1"></div>
           <div id="domainList"></div>
           <details>
             <summary data-i18n="editList"></summary>
@@ -509,6 +564,8 @@
     <script src="../js/settings.js"></script>
     <script src="../js/page-ui.js"></script>
     <script src="../js/i18n.js"></script>
+    <script src="../js/domain-editor.js"></script>
+    <script src="../js/link-renderer.js"></script>
     <script src="settings-page.js"></script>
   </body>
 </html>

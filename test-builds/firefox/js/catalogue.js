@@ -591,8 +591,8 @@ SafeGuard.createCatalogue = ({
       status,
       matchedUrl,
     });
-    if (trusted.has(domain)) return result("safe");
     if (untrusted.has(domain)) return result("unsafe");
+    if (trusted.has(domain)) return result("safe");
     for (const [regex, status] of [
       [indexes.unsafe, "unsafe"],
       [indexes.potentiallyUnsafe, "potentially_unsafe"],

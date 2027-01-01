@@ -53,7 +53,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     badge.append(
       icon,
       document.createTextNode(
-        ` FMHY Unsafe Site${reason ? `: ${reason}` : ""}`,
+        ` ${getSettings().unsafeLabel || "FMHY Unsafe Site"}${reason ? `: ${reason}` : ""}`,
       ),
     );
   }

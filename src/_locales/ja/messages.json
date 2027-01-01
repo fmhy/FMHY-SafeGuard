@@ -1,4 +1,16 @@
 {
+  "password": {
+    "message": "パスワード"
+  },
+  "inviteCode": {
+    "message": "招待コード"
+  },
+  "copyValue": {
+    "message": "コピー"
+  },
+  "unsafeBanner": {
+    "message": "FMHY 危険なサイト"
+  },
   "recommendations": {
     "message": "おすすめと新着情報"
   },
@@ -482,7 +494,40 @@
     "message": "保護"
   },
   "myDomains": {
-    "message": "マイドメイン"
+    "message": "ドメイン管理"
+  },
+  "domainSearch": {
+    "message": "ドメインを検索"
+  },
+  "allDomains": {
+    "message": "すべてのドメイン"
+  },
+  "emptyDomains": {
+    "message": "個人用ドメインはまだありません。上の欄にドメインを追加するか、「一括編集」にリストを貼り付けてください。"
+  },
+  "noMatches": {
+    "message": "一致するドメインはありません。"
+  },
+  "domainConflict": {
+    "message": "このドメインは両方のリストに含まれています。保存する前に分類を1つだけ選択してください。"
+  },
+  "domainRating": {
+    "message": "ドメインの分類"
+  },
+  "resetColor": {
+    "message": "色をリセット"
+  },
+  "sampleSafeTitle": {
+    "message": "電子図書館"
+  },
+  "sampleUnsafeTitle": {
+    "message": "ダウンロード用ミラーサイト"
+  },
+  "sampleOnly": {
+    "message": "表示例のみ"
+  },
+  "domainName": {
+    "message": "ドメイン名"
   },
   "livePreview": {
     "message": "ライブプレビュー"

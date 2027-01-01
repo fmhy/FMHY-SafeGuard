@@ -1,4 +1,16 @@
 {
+  "password": {
+    "message": "Пароль"
+  },
+  "inviteCode": {
+    "message": "Код приглашения"
+  },
+  "copyValue": {
+    "message": "Копировать"
+  },
+  "unsafeBanner": {
+    "message": "FMHY: опасный сайт"
+  },
   "recommendations": {
     "message": "Рекомендации и новые сайты"
   },
@@ -482,7 +494,40 @@
     "message": "Защита"
   },
   "myDomains": {
-    "message": "Мои домены"
+    "message": "Управление доменами"
+  },
+  "domainSearch": {
+    "message": "Поиск доменов"
+  },
+  "allDomains": {
+    "message": "Все домены"
+  },
+  "emptyDomains": {
+    "message": "Личных доменов пока нет. Добавьте домен выше или вставьте список в разделе «Массовое редактирование»."
+  },
+  "noMatches": {
+    "message": "Нет подходящих доменов."
+  },
+  "domainConflict": {
+    "message": "Этот домен есть в обоих списках. Перед сохранением выберите только одну категорию."
+  },
+  "domainRating": {
+    "message": "Категория домена"
+  },
+  "resetColor": {
+    "message": "Сбросить цвет"
+  },
+  "sampleSafeTitle": {
+    "message": "Электронная библиотека"
+  },
+  "sampleUnsafeTitle": {
+    "message": "Зеркало для скачивания"
+  },
+  "sampleOnly": {
+    "message": "Только пример"
+  },
+  "domainName": {
+    "message": "Доменное имя"
   },
   "livePreview": {
     "message": "Предпросмотр в реальном времени"
