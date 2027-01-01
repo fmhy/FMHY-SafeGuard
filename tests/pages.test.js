@@ -84,7 +84,15 @@ test("unknown popup sites use the neutral icon", async (t) => {
 
 test("popup shows the NEW pill only for new listings when the setting is on", async (t) => {
   for (const [showNewBadges, response, visible] of [
-    [true, { status: "safe", isNew: true }, true],
+    [
+      true,
+      {
+        status: "safe",
+        isNew: true,
+        wikiAdded: new Date().toISOString().slice(0, 10),
+      },
+      true,
+    ],
     [true, { status: "starred", isNew: false }, false],
     [false, { status: "safe", isNew: true }, false],
     [true, { status: "unsafe", isNew: true }, false],
@@ -96,6 +104,12 @@ test("popup shows the NEW pill only for new listings when the setting is on", as
         : { matchedUrl: "https://safe.example/docs", ...response };
     const env = await page("index", browser);
     t.after(() => env.window.close());
+    if (visible)
+      assert.ok(
+        env.document
+          .getElementById("new-badge")
+          .title.includes(response.wikiAdded.slice(0, 4)),
+      );
     assert.equal(
       env.document.getElementById("new-badge").classList.contains("visible"),
       visible,

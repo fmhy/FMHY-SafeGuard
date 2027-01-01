@@ -21,7 +21,7 @@ SafeGuard.createCatalogue = ({
     "resourceIdentityVersion",
   ];
   // First-seen times, kept only while a listing still counts as new.
-  const newListingKeys = ["newListings", "newDomainList"];
+  const newListingKeys = ["newListings", "newDomainList", "wikiDatesChecked"];
   const fallbackStarred = resources.buildResourceIndex(
     SafeGuard.curatedResources.base64StarredLinks,
   );
@@ -189,6 +189,73 @@ SafeGuard.createCatalogue = ({
     };
   }
 
+  // Only request public guide pages, never the user's active URL. The wiki
+  // can date existing matches but cannot add a link to the trusted list.
+  async function applyWikiDates(next) {
+    const previous = new Set(snapshot.safeSiteList || []);
+    const pages = new Set();
+    for (const url of next.safeSiteList) {
+      if (
+        snapshot.wikiDatesChecked &&
+        previous.has(url) &&
+        typeof next.newListings[url] !== "number"
+      )
+        continue;
+      const page = next.fmhyResourceMap[url]?.split("#")[0];
+      if (page) pages.add(page);
+    }
+    const domains = new Set(next.safeDomainList);
+    let failed = false;
+    const days = new Map();
+    await Promise.all(
+      [...pages].map(async (page) => {
+        try {
+          const response = await fetchRemote(page, {
+            credentials: "omit",
+            signal: globalThis.AbortSignal?.timeout?.(6000),
+          });
+          if (!response.ok) {
+            failed = true;
+            return;
+          }
+          const html = await response.text();
+          const pills =
+            /<a\b[^>]*?\bhref="(https?:\/\/[^"<>]+)"[^>]*>[^<]*<\/a>\s*<button\b[^>]*class="new-badge"[^>]*aria-label="New, added (\d{4}-\d{2}-\d{2})"/gi;
+          for (const [, href, day] of html.matchAll(pills)) {
+            if (!isNewListing(day)) continue;
+            const url = resources.normalizeResourceUrl(
+              href.replaceAll("&amp;", "&"),
+            );
+            if (url && next.fmhyResourceMap[url]?.split("#")[0] === page)
+              days.set(url, day);
+          }
+        } catch {
+          failed = true;
+          // Missing optional metadata must not prevent protection updates.
+        }
+      }),
+    );
+    for (const [url, day] of days) next.newListings[url] = day;
+    if (!days.size) {
+      next.wikiDatesChecked = !failed;
+      return;
+    }
+    // A domain-wide badge is only appropriate if all its listings are new.
+    const established = new Set(
+      resources.extractUniqueHostnamesFromUrls(
+        next.safeSiteList.filter((url) => !days.has(url)),
+      ),
+    );
+    for (const [url, day] of days) {
+      const host = new URL(url).hostname;
+      if (!domains.has(host) || established.has(host)) continue;
+      const current = next.newDomainList[host];
+      if (typeof current !== "string" || day < current)
+        next.newDomainList[host] = day;
+    }
+    next.wikiDatesChecked = !failed;
+  }
+
   function refresh() {
     // Concurrent popup, startup and alarm requests share one complete refresh.
     if (!refreshPromise) {
@@ -198,6 +265,7 @@ SafeGuard.createCatalogue = ({
           ...downloaded,
           ...trackNewListings(snapshot, downloaded),
         };
+        await applyWikiDates(next);
         const nextIndexes = compile(next);
         await storage.set(next);
         snapshot = next;
@@ -336,6 +404,9 @@ SafeGuard.createCatalogue = ({
       return {
         ...result,
         isNew: isNewListing(firstSeen),
+        ...(typeof firstSeen === "string" && isNewListing(firstSeen)
+          ? { wikiAdded: firstSeen }
+          : {}),
         fmhyUrl: result.matchedUrl
           ? snapshot.fmhyResourceMap?.[
               resources.normalizeResourceUrl(result.matchedUrl)

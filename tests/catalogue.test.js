@@ -205,6 +205,43 @@ test("offline startup keeps cached classifications and the last successful times
   assert.equal(storage.data.lastUpdated, lastUpdated);
 });
 
+test("wiki dates only annotate matched links and survive a refresh", async () => {
+  const context = loadModules({ AbortSignal });
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  const day = new Date().toISOString().slice(0, 10);
+  const pill = (url) =>
+    `<a href="https://${url}" target="_blank">Link</a><button type="button" class="new-badge" aria-label="New, added ${day}">`;
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: async (url) =>
+      url.startsWith("https://fmhy.net/")
+        ? {
+            ok: true,
+            text: async () =>
+              pill("new-safe.example/path") + pill("unlisted.example"),
+          }
+        : remote.fetch(url),
+  });
+  await catalogue.initialize();
+  for (let i = 0; i < 2; i++) {
+    await catalogue.refresh();
+    assert.equal(
+      catalogue.getSiteStatus("https://new-safe.example/path").wikiAdded,
+      day,
+    );
+    assert.equal(storage.data.newDomainList["new-safe.example"], day);
+    assert.equal(
+      catalogue.getSiteStatus("https://mirror.example").wikiAdded,
+      undefined,
+    );
+    assert.equal(
+      catalogue.getSiteStatus("https://unlisted.example").isNew,
+      false,
+    );
+  }
+});
+
 function remoteData(context, failedUrl) {
   const calls = [];
   const fetch = async (url) => {
@@ -249,7 +286,7 @@ test("refresh downloads each source once and atomically replaces lists, counts a
   ]);
   assert.equal(
     remote.calls.length,
-    context.SafeGuard.config.safeListURLs.length + 4,
+    context.SafeGuard.config.safeListURLs.length + 5,
   );
   assert.equal(new Set(remote.calls).size, remote.calls.length);
   assert.equal(notifications, 1);

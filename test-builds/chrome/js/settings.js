@@ -70,8 +70,27 @@ SafeGuard.settings = (() => {
 
   // First-seen times come from the catalogue; badges expire on display so a
   // long update interval cannot keep an old listing marked as new.
+  // Wiki dates are calendar days, not timestamps in the user's time zone.
+  function wikiDate(day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return NaN;
+    const time = Date.parse(day);
+    return Number.isFinite(time) && new Date(time).toISOString().startsWith(day)
+      ? time
+      : NaN;
+  }
+
+  function badgeTitle(day, fallback) {
+    if (typeof day !== "string" || !isNewListing(day)) return fallback;
+    const date = new Date(wikiDate(day)).toLocaleDateString(undefined, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    });
+    return `${date} · ${fallback}`;
+  }
+
   function isNewListing(firstSeen, now = Date.now()) {
-    const age = now - firstSeen;
+    const age =
+      now - (typeof firstSeen === "string" ? wikiDate(firstSeen) : firstSeen);
     return (
       Number.isFinite(age) &&
       age >= 0 &&
@@ -116,6 +135,7 @@ SafeGuard.settings = (() => {
     read,
     initialize,
     isNewListing,
+    badgeTitle,
     periodInMinutes,
     nextUpdateTime,
     shouldUpdate,

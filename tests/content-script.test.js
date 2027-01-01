@@ -228,7 +228,7 @@ test("FMHY guide highlights the matching resource and consumes its pending reque
 });
 
 test("recently added domains get one neutral NEW pill beside the result title", async (t) => {
-  const recent = Date.now() - 60000;
+  const recent = new Date().toISOString().slice(0, 10);
   const env = await searchPage(
     "www.bing.com",
     {
@@ -244,6 +244,7 @@ test("recently added domains get one neutral NEW pill beside the result title", 
   assert.equal(badges.length, 1);
   const [badge] = badges;
   assert.equal(badge.textContent, "New");
+  assert.ok(badge.title.includes(recent.slice(0, 4)));
   assert.equal(badge.previousElementSibling.textContent, "Fresh");
   assert.equal(
     badge.style.getPropertyValue("background-color"),

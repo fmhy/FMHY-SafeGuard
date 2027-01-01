@@ -316,7 +316,14 @@
           settings.showNewBadges &&
           !newBadgeDomains.has(linkDomain) &&
           isNewListing(newDomains[linkDomain]) &&
-          addNewBadge(link, newBadgeLabel, newBadgeTitle)
+          addNewBadge(
+            link,
+            newBadgeLabel,
+            SafeGuard.settings.badgeTitle(
+              newDomains[linkDomain],
+              newBadgeTitle,
+            ),
+          )
         ) {
           newBadgeDomains.add(linkDomain);
         }

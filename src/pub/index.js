@@ -155,6 +155,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const displayUrl = formatDisplayUrl(response, currentUrl);
 
+      newBadge.title = SafeGuard.settings.badgeTitle(
+        response.wikiAdded,
+        newBadge.title,
+      );
       // Update the popup with the result
       handleStatusUpdate(
         response.status,
