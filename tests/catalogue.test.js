@@ -717,3 +717,37 @@ test("guide details survive a restart without decorating neighbouring resources"
   assert.ok(!cat.getSiteStatus("https://chat.example").glowingStar);
   assert.ok(!cat.getSiteStatus("https://plain.example").guideTags?.length);
 });
+test("corrected wiki dates replace cached listing and domain dates without new links", async () => {
+  const context = loadModules({ AbortSignal });
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(context);
+  let day;
+  const catalogue = context.SafeGuard.createCatalogue({
+    storage,
+    fetch: async (url) =>
+      url.startsWith("https://fmhy.net/")
+        ? {
+            ok: true,
+            text: async () =>
+              `<a href="https://example.org/">Example</a><button class="new-badge" aria-label="New, added ${day}">`,
+          }
+        : context.SafeGuard.config.safeListURLs.includes(url)
+          ? {
+              ok: true,
+              text: async () => "## Tools\n* [Example](https://example.org/)",
+            }
+          : remote.fetch(url),
+  });
+  await catalogue.initialize();
+  for (const age of [2, 1, 3, 10]) {
+    day = new Date(Date.now() - age * 86400000).toISOString().slice(0, 10);
+    await catalogue.refresh();
+    const result = catalogue.getSiteStatus("https://example.org/");
+    assert.equal(result.wikiAdded, age < 7 ? day : undefined);
+    assert.equal(result.isNew, age < 7);
+    assert.equal(
+      storage.data.newDomainList["example.org"],
+      age < 7 ? day : undefined,
+    );
+  }
+});

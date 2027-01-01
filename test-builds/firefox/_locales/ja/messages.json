@@ -1,4 +1,10 @@
 {
+  "unlistedIcon": {
+    "message": "FMHY に未掲載"
+  },
+  "siteStatusIcon": {
+    "message": "サイトの状態"
+  },
   "statusSuperstar": {
     "message": "$DOMAIN$ は FMHY の<strong>スーパースター</strong>です。",
     "description": "Superstar recommendation, not a safety rating",

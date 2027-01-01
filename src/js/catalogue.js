@@ -176,7 +176,7 @@ SafeGuard.createCatalogue = ({
     );
     const tags = responses.map((response) => response.headers?.get("etag"));
     const guideTag = tags.every(Boolean)
-      ? JSON.stringify([3, config.safeListURLs, tags])
+      ? JSON.stringify([4, config.safeListURLs, tags])
       : null;
     if (
       guideTag &&
@@ -309,7 +309,7 @@ SafeGuard.createCatalogue = ({
       if (
         previous &&
         previous.has(url) &&
-        typeof next.newListings[url] !== "number"
+        !Object.hasOwn(next.newListings, url)
       )
         continue;
       const page = guideFor(next, url)?.split("#")[0];
@@ -333,7 +333,7 @@ SafeGuard.createCatalogue = ({
           const pills =
             /<a\b[^>]*?\bhref="(https?:\/\/[^"<>]+)"[^>]*>[^<]*<\/a>\s*<button\b[^>]*class="new-badge"[^>]*aria-label="New, added (\d{4}-\d{2}-\d{2})"/gi;
           for (const [, href, day] of html.matchAll(pills)) {
-            if (!isNewListing(day)) continue;
+            if (!(SafeGuard.settings.wikiDate(day) <= Date.now())) continue;
             const url = resources.normalizeResourceUrl(
               href.replaceAll("&amp;", "&"),
             );
@@ -346,7 +346,14 @@ SafeGuard.createCatalogue = ({
         }
       }),
     );
-    for (const [url, day] of days) next.newListings[url] = day;
+    for (const [url, day] of days) {
+      if (isNewListing(day)) next.newListings[url] = day;
+      else {
+        delete next.newListings[url];
+        delete next.newDomainList[new URL(url).hostname];
+        days.delete(url);
+      }
+    }
     if (!days.size) {
       next.wikiDatesChecked = !failed;
       return;
@@ -357,12 +364,14 @@ SafeGuard.createCatalogue = ({
         next.safeSiteList.filter((url) => !days.has(url)),
       ),
     );
+    const refreshedHosts = new Set();
     for (const [url, day] of days) {
       const host = new URL(url).hostname;
       if (!domains.has(host) || established.has(host)) continue;
       const current = next.newDomainList[host];
-      if (typeof current !== "string" || day < current)
+      if (!refreshedHosts.has(host) || day < current)
         next.newDomainList[host] = day;
+      refreshedHosts.add(host);
     }
     next.wikiDatesChecked = !failed;
   }

@@ -44,9 +44,22 @@ test("section labels follow the guide slug and current heading", () => {
     "<https://tv.test/>",
   ].join("\n");
   const map = extractFmhyResourceMap(markdown, guide, {}, sections);
-  assert.equal(sections[map["https://www.site.test/"]], "Video › Streaming Sites");
-  assert.equal(sections[map["https://next.test/"]], "Video › Stream Aggregators");
+  assert.equal(
+    sections[map["https://www.site.test/"]],
+    "Video › Streaming Sites",
+  );
+  assert.equal(
+    sections[map["https://next.test/"]],
+    "Video › Stream Aggregators",
+  );
   assert.equal(map["https://tv.test/"], guide + "#smart-tv");
   assert.equal(Object.keys(map).length, 6);
   assert.deepEqual(plain(extractFmhyResourceMap(markdown, guide)), plain(map));
+});
+test("plain Superstar link needs neither bold nor a description", () => {
+  const text =
+    "* 🌟 [Example](https://example.org) / [Chat](https://chat.example)";
+  assert.deepEqual(plain(extractStarredUrlsFromMarkdown(text)), [
+    "https://example.org",
+  ]);
 });

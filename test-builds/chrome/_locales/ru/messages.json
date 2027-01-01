@@ -1,4 +1,10 @@
 {
+  "unlistedIcon": {
+    "message": "Нет в списке FMHY"
+  },
+  "siteStatusIcon": {
+    "message": "Статус сайта"
+  },
   "statusSuperstar": {
     "message": "$DOMAIN$ — <strong>суперзвезда</strong> FMHY.",
     "description": "Superstar recommendation, not a safety rating",

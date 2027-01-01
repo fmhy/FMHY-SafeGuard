@@ -1,4 +1,10 @@
 {
+  "unlistedIcon": {
+    "message": "Not listed in FMHY"
+  },
+  "siteStatusIcon": {
+    "message": "Site status"
+  },
   "tagDualAudio": {
     "message": "Dual Audio"
   },

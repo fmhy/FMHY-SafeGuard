@@ -325,8 +325,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     statusIcon.alt = superstar
       ? window.i18n.getMessage("superstarIcon")
       : status === "no_data"
-        ? "Not listed in FMHY"
-        : "Site status";
+        ? window.i18n.getMessage("unlistedIcon")
+        : window.i18n.getMessage("siteStatusIcon");
     window.i18n.renderSanitizedMarkup(
       statusMessage,
       message || "An unknown error occurred.",

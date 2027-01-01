@@ -392,3 +392,18 @@ test("popup honors the selected Japanese locale for recommendations, chips, date
     /削除/,
   );
 });
+test("Japanese status icon labels cover unlisted and ordinary sites", async (t) => {
+  for (const [status, label] of [
+    ["no_data", "FMHY に未掲載"],
+    ["safe", "サイトの状態"],
+  ]) {
+    const browser = createBrowser(memoryStorage({ language: "ja" }));
+    browser.api.runtime.sendMessage = async () => ({
+      status,
+      recentlyRemoved: status === "no_data",
+    });
+    const { document, window } = await page("index", browser);
+    t.after(() => window.close());
+    assert.equal(document.querySelector("#status-icon").alt, label);
+  }
+});

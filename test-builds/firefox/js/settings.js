@@ -186,6 +186,7 @@ SafeGuard.settings = (() => {
     parseDomainList,
     read,
     initialize,
+    wikiDate,
     isNewListing,
     attachBadgeTooltip,
     periodInMinutes,

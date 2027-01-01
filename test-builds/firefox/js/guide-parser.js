@@ -19,6 +19,11 @@ SafeGuard.guideParser = (() => {
         descriptionSeparator === -1
           ? null
           : line.slice(0, descriptionSeparator);
+      if (!resourceGroup) {
+        const primary = primaryLink(line);
+        if (primary?.[1] && !primary[0].includes("**"))
+          starredUrls.push(primary[2]);
+      }
       const sections = resourceGroup
         ? [resourceGroup]
         : line.match(/\*\*.*?\*\*/g) || [];
@@ -35,10 +40,14 @@ SafeGuard.guideParser = (() => {
 
   const streamingTags = ["4K", "Dual Audio", "External Subs", "Ad-Toggle"];
 
-  function collectBadges(line, entries) {
-    const primary = line.match(
+  function primaryLink(line) {
+    return line.match(
       /^\s*[*+-]\s+(?:(⭐|🌟)\uFE0F?\s*)?(?:\*\*)?\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/,
     );
+  }
+
+  function collectBadges(line, entries) {
+    const primary = primaryLink(line);
     if (!primary) return;
     const glowing = primary[1] === "🌟";
     const fields = line.slice(primary[0].length).split(/\s+-\s+/, 2)[1];
@@ -87,14 +96,16 @@ SafeGuard.guideParser = (() => {
   }
 
   function extractFmhyResourceMap(markdown, guideUrl, entries, sections) {
-    const guideName = sections && guideUrl
-      .split(/[?#]/)[0]
-      .split("/")
-      .filter(Boolean)
-      .pop()
-      .replace(/\.md$/, "")
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const guideName =
+      sections &&
+      guideUrl
+        .split(/[?#]/)[0]
+        .split("/")
+        .filter(Boolean)
+        .pop()
+        .replace(/\.md$/, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
     const resourceMap = {};
     let sectionUrl = guideUrl;
 
@@ -114,7 +125,8 @@ SafeGuard.guideParser = (() => {
           .replace(/-+/g, "-")
           .replace(/^-+|-+$/g, "");
         sectionUrl = anchor ? `${guideUrl}#${anchor}` : guideUrl;
-        if (sections && anchor) sections[sectionUrl] = `${guideName} › ${title}`;
+        if (sections && anchor)
+          sections[sectionUrl] = `${guideName} › ${title}`;
       }
 
       for (const match of line.matchAll(

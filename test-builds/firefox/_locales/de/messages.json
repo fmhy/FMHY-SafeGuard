@@ -1,4 +1,10 @@
 {
+  "unlistedIcon": {
+    "message": "Nicht bei FMHY gelistet"
+  },
+  "siteStatusIcon": {
+    "message": "Websitestatus"
+  },
   "statusSuperstar": {
     "message": "$DOMAIN$ ist ein <strong>Superstar</strong> bei FMHY.",
     "description": "Superstar recommendation, not a safety rating",
