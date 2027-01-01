@@ -153,7 +153,10 @@ if (typeof importScripts === "function") {
       // Never let a slow storage read redirect a newer navigation.
       if (navigationVersions.get(tabId) !== version || currentTab.url !== url)
         return;
-      await updatePageAction(result.status, tabId);
+      await updatePageAction(
+        result.glowingStar ? "glowing" : result.status,
+        tabId,
+      );
       if (result.status !== "unsafe" || !showWarning) return;
       const approved = await readApprovedSites(tabId);
       if (approved.has(getApprovalKey(identity))) return;

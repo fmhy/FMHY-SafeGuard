@@ -12,7 +12,7 @@ SafeGuard.guideParser = (() => {
     const starredUrls = [];
 
     for (const line of markdown.split("\n")) {
-      if (!line.includes("⭐")) continue;
+      if (!/⭐|🌟/.test(line)) continue;
 
       const descriptionSeparator = line.search(/\s+-\s+/);
       const resourceGroup =
@@ -33,9 +33,28 @@ SafeGuard.guideParser = (() => {
     return starredUrls;
   }
 
+  const streamingTags = ["4K", "Dual Audio", "External Subs", "Ad-Toggle"];
+
+  function collectBadges(line, entries) {
+    const primary = line.match(
+      /^\s*[*+-]\s+(?:(⭐|🌟)\uFE0F?\s*)?(?:\*\*)?\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/,
+    );
+    if (!primary) return;
+    const glowing = primary[1] === "🌟";
+    const fields = line.slice(primary[0].length).split(/\s+-\s+/, 2)[1];
+    const labels = fields?.trim().split(/\s+\/\s+/);
+    const tags = streamingTags.filter((tag) => labels?.includes(tag));
+    if (!glowing && !tags.length) return;
+    const url = SafeGuard.resources.normalizeResourceUrl(primary[2]);
+    if (!url) return;
+    if (glowing) entries["glow:" + url] = "1";
+    if (tags.length) entries["tags:" + url] = tags.join("|");
+  }
+
   // Only a single primary listing may own metadata. Links in the description
   // (Discord, other mirrors, sign-up pages) never inherit it.
   function collectMetadata(line, entries) {
+    collectBadges(line, entries);
     if (
       !/^\s*[*+-]\s/.test(line) ||
       !/(?:\.vitepress\/notes\/|\b(?:PW|password|invite code):)/i.test(line)
@@ -67,24 +86,35 @@ SafeGuard.guideParser = (() => {
       add("note", match[1]);
   }
 
-  function extractFmhyResourceMap(markdown, guideUrl, entries) {
+  function extractFmhyResourceMap(markdown, guideUrl, entries, sections) {
+    const guideName = sections && guideUrl
+      .split(/[?#]/)[0]
+      .split("/")
+      .filter(Boolean)
+      .pop()
+      .replace(/\.md$/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
     const resourceMap = {};
     let sectionUrl = guideUrl;
 
     for (const line of markdown.split("\n")) {
       if (entries) collectMetadata(line, entries);
-      const heading = line.match(/^#{2,3}\s+(.+?)\s*$/);
+      const heading = line.match(/^#{1,3}\s+(.+?)\s*$/);
       if (heading) {
-        const anchor = heading[1]
+        const title = heading[1]
           .replace(/<[^>]+>/g, "")
           .replace(/[*_`]/g, "")
-          .trim()
+          .replace(/^[►▷]\s*/, "")
+          .trim();
+        const anchor = title
           .toLowerCase()
           .replace(/[^\p{L}\p{N}\s-]/gu, "")
           .replace(/\s+/g, "-")
           .replace(/-+/g, "-")
           .replace(/^-+|-+$/g, "");
         sectionUrl = anchor ? `${guideUrl}#${anchor}` : guideUrl;
+        if (sections && anchor) sections[sectionUrl] = `${guideName} › ${title}`;
       }
 
       for (const match of line.matchAll(

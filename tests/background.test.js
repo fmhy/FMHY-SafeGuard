@@ -94,6 +94,23 @@ for (const platform of ["chromium", "firefox"]) {
     assert.deepEqual(env.errors, []);
   });
 
+  test(`${platform} glowing toolbar respects the warning priority`, async () => {
+    const browser = createBrowser(
+      memoryStorage({
+        ...cachedData(),
+        guideMetadata: {
+          "glow:https://starred.example": "1",
+          "glow:https://unsafe.example": "1",
+        },
+      }),
+    );
+    const env = await start(platform, browser);
+    await env.navigate("https://starred.example");
+    assert.ok(env.icons.at(-1).path[19].endsWith("/glowing_19.png"));
+    await env.navigate("https://unsafe.example");
+    assert.ok(env.icons.at(-1).path[19].endsWith("/unsafe_19.png"));
+  });
+
   test(`${platform} loads packaged toolbar icons for every site status`, async () => {
     const env = await start(platform);
     for (const [url, icon] of [

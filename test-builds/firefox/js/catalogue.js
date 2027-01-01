@@ -123,6 +123,46 @@ SafeGuard.createCatalogue = ({
     };
   }
 
+  // Old caches store the guide URL itself. New ones share a section table.
+  function guideFor(data, key) {
+    const ref = data.fmhyResourceMap?.[key];
+    return typeof ref === "number" ? data.sectionUrls?.[ref] : ref;
+  }
+
+  const removalWindow = 30 * 86400000;
+  function trackRemovals(prior, next) {
+    const now = Date.now();
+    const removed = Object.fromEntries(
+      Object.entries(prior.removedListings || {}).filter(
+        ([, seen]) => seen <= now && now - seen < removalWindow,
+      ),
+    );
+    if (next.safeSiteList === prior.safeSiteList) return removed;
+    const current = new Set(next.safeSiteList);
+    for (const key of Object.keys(removed))
+      if (current.has(key)) delete removed[key];
+    // Ignore bulk losses (partial feeds or parser migrations), never infer a reason.
+    const before = prior.safeSiteList || [];
+    const missing = before.filter((url) => !current.has(url));
+    if (current.size && missing.length <= Math.max(50, before.length * 0.05)) {
+      for (const url of missing) removed[url] ??= now;
+    }
+    return removed;
+  }
+
+  function recentlyRemoved(url) {
+    if (!snapshot.removedListings) return false;
+    const key = resources.normalizeResourceUrl(url);
+    const parsed = new URL(key);
+    const seen =
+      snapshot.removedListings[key] ??
+      (!resources.isSharedResourceHost(parsed.hostname)
+        ? snapshot.removedListings[parsed.origin]
+        : undefined);
+    const age = Date.now() - seen;
+    return age >= 0 && age < removalWindow;
+  }
+
   async function loadGuides() {
     // Browser-managed HTTP revalidation avoids hand-written conditional headers.
     // Guide order matters for duplicates. Invalidate on parser schema changes.
@@ -136,17 +176,21 @@ SafeGuard.createCatalogue = ({
     );
     const tags = responses.map((response) => response.headers?.get("etag"));
     const guideTag = tags.every(Boolean)
-      ? JSON.stringify([2, config.safeListURLs, tags])
+      ? JSON.stringify([3, config.safeListURLs, tags])
       : null;
     if (
       guideTag &&
       guideTag === snapshot.guideTag &&
       snapshot.guideMetadata &&
+      snapshot.sectionUrls &&
+      snapshot.sectionLabels &&
       snapshot.resourceIdentityVersion === config.resourceIdentityVersion &&
       Array.isArray(snapshot.safeSiteList) &&
       Array.isArray(snapshot.starredSites) &&
       snapshot.fmhyResourceMap &&
-      !Object.values(snapshot.fmhyResourceMap).some((url) => url.includes("#-"))
+      !Object.values(snapshot.fmhyResourceMap).some(
+        (url) => typeof url === "string" && url.includes("#-"),
+      )
     ) {
       for (const response of responses) response.body?.cancel().catch(() => {});
       return snapshot;
@@ -158,6 +202,8 @@ SafeGuard.createCatalogue = ({
     const starredUrls = [];
     const fmhyResourceMap = {};
     const guideMetadata = {};
+    const sectionLabels = {};
+    const sectionIds = new Map();
     guides.forEach((markdown, index) => {
       allUrls.push(...parser.extractUrlsFromMarkdown(markdown));
       starredUrls.push(...parser.extractStarredUrlsFromMarkdown(markdown));
@@ -169,20 +215,26 @@ SafeGuard.createCatalogue = ({
         markdown,
         `https://fmhy.net/${name}`,
         guideMetadata,
+        sectionLabels,
       );
       for (const [url, guide] of Object.entries(guideMap)) {
         const normalized = resources.normalizeResourceUrl(url);
-        if (normalized) fmhyResourceMap[normalized] = guide;
+        if (!normalized || Object.hasOwn(fmhyResourceMap, normalized)) continue;
+        if (!sectionIds.has(guide)) sectionIds.set(guide, sectionIds.size);
+        fmhyResourceMap[normalized] = sectionIds.get(guide);
       }
     });
     const uniqueResources = (urls) => [
       ...new Set(urls.map(resources.normalizeResourceUrl).filter(Boolean)),
     ];
+    const sectionUrls = [...sectionIds.keys()];
     const safeSiteList = uniqueResources(allUrls);
     return {
       safeSiteList,
       starredSites: uniqueResources(starredUrls),
       fmhyResourceMap,
+      sectionUrls,
+      sectionLabels,
       guideTag,
       guideMetadata,
       safeDomainList: resources.extractUniqueHostnamesFromUrls(safeSiteList),
@@ -216,6 +268,8 @@ SafeGuard.createCatalogue = ({
       safeSiteList,
       starredSites,
       fmhyResourceMap,
+      sectionUrls,
+      sectionLabels,
       guideTag,
       guideMetadata,
       safeDomainList,
@@ -228,6 +282,8 @@ SafeGuard.createCatalogue = ({
       safeSiteList,
       starredSites,
       fmhyResourceMap,
+      sectionUrls,
+      sectionLabels,
       resourceIdentityVersion: config.resourceIdentityVersion,
       unsafeDomainList: resources.extractUniqueHostnamesFromUrls(unsafeSites),
       safeDomainList,
@@ -256,7 +312,7 @@ SafeGuard.createCatalogue = ({
         typeof next.newListings[url] !== "number"
       )
         continue;
-      const page = next.fmhyResourceMap[url]?.split("#")[0];
+      const page = guideFor(next, url)?.split("#")[0];
       if (page) pages.add(page);
     }
     const domains = new Set(next.safeDomainList);
@@ -281,7 +337,7 @@ SafeGuard.createCatalogue = ({
             const url = resources.normalizeResourceUrl(
               href.replaceAll("&amp;", "&"),
             );
-            if (url && next.fmhyResourceMap[url]?.split("#")[0] === page)
+            if (url && guideFor(next, url)?.split("#")[0] === page)
               days.set(url, day);
           }
         } catch {
@@ -346,6 +402,7 @@ SafeGuard.createCatalogue = ({
         const downloaded = await download();
         const next = {
           ...downloaded,
+          removedListings: trackRemovals(prior, downloaded),
           ...trackNewListings(snapshot, downloaded),
         };
         next.wikiDatesChecked = false;
@@ -370,7 +427,13 @@ SafeGuard.createCatalogue = ({
         snapshot = next;
         indexes = nextIndexes;
         noteCache.clear();
-        if (rebuild || changes.unsafeReasons || changes.fmhyResourceMap) {
+        if (
+          rebuild ||
+          changes.unsafeReasons ||
+          changes.fmhyResourceMap ||
+          changes.guideMetadata ||
+          changes.sectionUrls
+        ) {
           await onUpdated();
         }
         // Publish protection first. A previous enrichment must settle before
@@ -411,6 +474,9 @@ SafeGuard.createCatalogue = ({
       ...newListingKeys,
       "guideTag",
       "guideMetadata",
+      "sectionUrls",
+      "sectionLabels",
+      "removedListings",
       "safeDomainList",
       "unsafeDomainList",
     ]);
@@ -425,6 +491,7 @@ SafeGuard.createCatalogue = ({
             starredSites: [],
             fmhyResourceMap: {},
             guideMetadata: {},
+            removedListings: {},
             newListings: {},
             newDomainList: {},
           },
@@ -445,7 +512,7 @@ SafeGuard.createCatalogue = ({
     }
     const missingLists = cacheKeys.some((key) => stored[key] === undefined);
     const legacyAnchors = Object.values(stored.fmhyResourceMap || {}).some(
-      (url) => url.includes("#-"),
+      (url) => typeof url === "string" && url.includes("#-"),
     );
     if (
       !currentIdentity ||
@@ -562,17 +629,27 @@ SafeGuard.createCatalogue = ({
       const firstSeen = ["safe", "starred"].includes(result.status)
         ? snapshot.newListings?.[result.matchedUrl]
         : undefined;
+      const key =
+        result.matchedUrl && resources.normalizeResourceUrl(result.matchedUrl);
+      const fmhyUrl = key ? guideFor(snapshot, key) || null : null;
+      const label = fmhyUrl && snapshot.sectionLabels?.[fmhyUrl];
+      const tags = key && snapshot.guideMetadata?.["tags:" + key];
       return {
+        ...(result.status === "no_data" && recentlyRemoved(url)
+          ? { recentlyRemoved: true }
+          : {}),
+        ...(result.status === "starred" &&
+        snapshot.guideMetadata?.["glow:" + key] === "1"
+          ? { glowingStar: true }
+          : {}),
+        ...(label ? { guideLabel: label } : {}),
+        ...(tags ? { guideTags: tags.split("|") } : {}),
         ...result,
         isNew: isNewListing(firstSeen),
         ...(typeof firstSeen === "string" && isNewListing(firstSeen)
           ? { wikiAdded: firstSeen }
           : {}),
-        fmhyUrl: result.matchedUrl
-          ? snapshot.fmhyResourceMap?.[
-              resources.normalizeResourceUrl(result.matchedUrl)
-            ] || null
-          : null,
+        fmhyUrl,
         reason: ["unsafe", "potentially_unsafe"].includes(result.status)
           ? getReasonForUrl(url) || getReasonForDomain(domain)
           : null,

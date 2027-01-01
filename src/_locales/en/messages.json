@@ -85,9 +85,34 @@
       }
     }
   },
+  "statusSuperstar": {
+    "message": "$DOMAIN$ is an FMHY <strong>Superstar</strong>.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
   "statusUnknown": {
     "message": "$DOMAIN$ is not in our database.",
     "description": "Unknown site message",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Listed in"
+  },
+  "viewRecentRemovals": {
+    "message": "View recent removals →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "FMHY recently removed <strong>$DOMAIN$</strong> from its guides.",
     "placeholders": {
       "domain": {
         "content": "$1",

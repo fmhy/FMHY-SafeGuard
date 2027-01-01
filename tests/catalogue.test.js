@@ -638,3 +638,82 @@ test("guide metadata follows the primary resource, persists, updates, and fetche
   assert.equal(cat.getSiteStatus("https://site.example").password, null);
   assert.equal((await cat.getNoteForSite("https://site.example")).note, null);
 });
+test("removed listings are local, expire, respect exact identity, and never override warnings", async () => {
+  const ctx = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(ctx);
+  let state = "present";
+  const make = () =>
+    ctx.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url) => {
+        if (!ctx.SafeGuard.config.safeListURLs.includes(url))
+          return remote.fetch(url);
+        if (state === "offline") throw Error("offline");
+        const extra =
+          state === "present"
+            ? "\n* [Gone](https://gone.example/)\n* [Repo](https://github.com/test/project)\n* [Risk](https://new-unsafe.example/)"
+            : "";
+        return {
+          ok: true,
+          text: async () => "# Tools\n* [Keep](https://keep.example/)" + extra,
+        };
+      },
+    });
+  let cat = make();
+  await cat.initialize();
+  await cat.refresh();
+  state = "offline";
+  await assert.rejects(cat.refresh());
+  assert.equal(cat.getSiteStatus("https://gone.example").status, "safe");
+  state = "gone";
+  await cat.refresh();
+  cat = make();
+  await cat.initialize();
+  const status = (url) => cat.getSiteStatus("https://" + url);
+  assert.equal(status("gone.example/file").recentlyRemoved, true);
+  assert.equal(status("gone.example").status, "no_data");
+  assert.equal(status("github.com/test/project").recentlyRemoved, true);
+  assert.ok(!status("github.com/test/other").recentlyRemoved);
+  assert.ok(!status("new-unsafe.example").recentlyRemoved);
+  assert.equal(status("new-unsafe.example").status, "unsafe");
+  storage.data.removedListings["https://gone.example"] =
+    Date.now() - 31 * 86400000;
+  cat = make();
+  await cat.initialize();
+  assert.ok(!status("gone.example").recentlyRemoved);
+  state = "present";
+  await cat.refresh();
+  assert.ok(!status("github.com/test/project").recentlyRemoved);
+  assert.equal(status("github.com/test/project").status, "safe");
+});
+test("guide details survive a restart without decorating neighbouring resources", async () => {
+  const ctx = loadModules();
+  const storage = memoryStorage(cachedData());
+  const remote = remoteData(ctx);
+  const make = () =>
+    ctx.SafeGuard.createCatalogue({
+      storage,
+      fetch: async (url) =>
+        ctx.SafeGuard.config.safeListURLs.includes(url)
+          ? {
+              ok: true,
+              text: async () =>
+                "# ► Streaming Sites\n* 🌟 **[Sample](https://shine.example/)** - 4K / Dual Audio / External Subs / Ad-Toggle / [Chat](https://chat.example/)\n* [Other](https://plain.example/)",
+            }
+          : remote.fetch(url),
+    });
+  let cat = make();
+  await cat.initialize();
+  await cat.refresh();
+  cat = make();
+  await cat.initialize();
+  const result = cat.getSiteStatus("https://shine.example/other");
+  assert.equal(result.status, "starred");
+  assert.equal(result.glowingStar, true);
+  assert.match(result.guideLabel, /Streaming Sites/);
+  assert.match(result.fmhyUrl, /#streaming-sites$/);
+  assert.ok(result.guideTags.includes("4K"));
+  assert.ok(!cat.getSiteStatus("https://chat.example").glowingStar);
+  assert.ok(!cat.getSiteStatus("https://plain.example").guideTags?.length);
+});

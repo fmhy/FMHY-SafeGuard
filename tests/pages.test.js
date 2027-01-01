@@ -55,13 +55,68 @@ test("popup renders canonical site details and sanitized notes, and opens the ma
     env.document.getElementById("password-text").textContent,
     "code",
   );
-  env.document.getElementById("fmhy-resource-link").click();
+  const link = env.document.getElementById("fmhy-resource-link");
+  assert.match(link.textContent, /View on FMHY/);
+  link.click();
   await settle();
   assert.equal(
     browser.storage.data.pendingFmhyHighlight.resourceUrl,
     "https://safe.example/docs",
   );
   assert.equal(browser.navigations[0].url, "https://fmhy.net/privacy#tools");
+});
+
+test("popup links guide paths and renders tags as plain text", async (t) => {
+  const browser = createBrowser();
+  browser.api.runtime.sendMessage = async () => ({
+    status: "starred",
+    glowingStar: true,
+    guideLabel: "Video › Streaming",
+    guideTags: ["HD", "<b>Live</b>"],
+    fmhyUrl: "https://fmhy.net/video#streaming",
+  });
+  const { document, window } = await page("index", browser);
+  t.after(() => window.close());
+  const link = document.querySelector("#fmhy-resource-link");
+  assert.equal(link.textContent, "Video › Streaming");
+  assert.equal(link.href, "https://fmhy.net/video#streaming");
+  assert.equal(document.querySelector("#listed-in").hidden, false);
+  assert.match(
+    document.querySelector("#status-message").textContent,
+    /Superstar/,
+  );
+  assert.match(document.querySelector("#status-icon").src, /glowing\.png$/);
+  assert.deepEqual(
+    Array.from(
+      document.querySelectorAll("#guide-tags span"),
+      (tag) => tag.textContent,
+    ),
+    ["HD", "<b>Live</b>"],
+  );
+});
+
+test("recent removals stay neutral and only apply to unlisted sites", async (t) => {
+  for (const status of ["no_data", "starred"]) {
+    const browser = createBrowser();
+    browser.api.runtime.sendMessage = async () => ({
+      status,
+      recentlyRemoved: true,
+    });
+    const { document, window } = await page("index", browser);
+    t.after(() => window.close());
+    const message = document.querySelector("#status-message").textContent;
+    const link = document.querySelector("#removed-link");
+    if (status === "no_data") {
+      assert.match(message, /recently removed/i);
+      assert.doesNotMatch(message, /unsafe/i);
+      assert.match(document.querySelector("#status-icon").src, /default.png$/);
+      assert.equal(link.href, "https://fmhy.net/recently-removed");
+      assert.equal(link.hidden, false);
+    } else {
+      assert.doesNotMatch(message, /removed|🌟/);
+      assert.equal(link.hidden, true);
+    }
+  }
 });
 
 test("unknown popup sites use the neutral icon", async (t) => {
