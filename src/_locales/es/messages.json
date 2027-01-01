@@ -1,4 +1,7 @@
 {
+  "moreDomains": {
+    "message": "Mostrar más dominios"
+  },
   "password": {
     "message": "Contraseña"
   },

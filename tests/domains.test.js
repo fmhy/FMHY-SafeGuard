@@ -21,7 +21,7 @@ function editor(t) {
     `<form id="domainForm"><input id="domain"><select id="rating"><option>trustedDomains</option></select></form>
  <textarea id="trustedDomains"></textarea><textarea id="untrustedDomains"></textarea>
  <input id="domainSearch"><select id="domainFilter"><option>all</option><option>untrustedDomains</option></select>
- <div id="domainCounts"></div><div id="domainList"></div><div id="domainFeedback"></div>`,
+ <div id="domainCounts"></div><div id="domainList"></div><button id="moreDomains"></button><div id="domainFeedback"></div>`,
     { runScripts: "outside-only" },
   );
   t.after(() => window.close());
@@ -80,4 +80,26 @@ test("add, search, filter, reclassify and remove", (t) => {
   remove.click();
   assert.equal(el("untrustedDomains").value, "");
   assert.equal(markDirty.mock.callCount(), 3);
+});
+test("large lists show batches, reuse matching rows and search beyond the first batch", (t) => {
+  const { el, fire, renderList } = editor(t);
+  const list = el("domainList");
+  el("trustedDomains").value = Array.from(
+    { length: 1000 },
+    (_, i) => `library${i}.example`,
+  ).join("\n");
+  renderList();
+  const first = list.firstChild;
+  assert.equal(list.children.length, 50);
+  el("moreDomains").click();
+  assert.equal(list.children.length, 100);
+  el("domainSearch").value = "library";
+  fire("domainSearch", "input");
+  assert.equal(list.firstChild, first);
+  el("domainSearch").value = "library999";
+  fire("domainSearch", "input");
+  assert.ok(list.textContent.includes("library999.example"));
+  assert.ok(el("moreDomains").hidden);
+  list.querySelector("button").click();
+  assert.ok(!el("trustedDomains").value.includes("library999.example"));
 });

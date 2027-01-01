@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const tr = window.i18n.getMessage;
   const section = element("section");
+  let domainsPending = false;
   function navigate(id) {
     for (const panel of document.querySelectorAll("article section"))
       panel.hidden = panel.id !== id;
@@ -53,6 +54,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       button.setAttribute("aria-current", active ? "page" : "false");
     }
     section.value = id;
+    if (id === "myDomains" && domainsPending) {
+      renderList();
+      domainsPending = false;
+    }
   }
   for (const button of document.querySelectorAll("[data-target]"))
     button.onclick = () => navigate(button.dataset.target);
@@ -227,7 +232,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function redraw() {
     document.documentElement.lang = window.i18n.getCurrentLanguage();
     drawTheme();
-    renderList();
+    domainsPending = section.value !== "myDomains";
+    if (!domainsPending) renderList();
     renderPreview();
     if (revision !== savedRevision) showNotification(tr("unsavedChanges"));
   }
@@ -420,7 +426,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("Error loading settings:", error);
     showNotification(tr("loadError"), true);
   }
-  const updateTimer = setInterval(loadFilterlistStats, 60000);
+  let updateTimer;
+  function scheduleStats() {
+    clearInterval(updateTimer);
+    if (!document.hidden) updateTimer = setInterval(loadFilterlistStats, 60000);
+  }
+  scheduleStats();
+  document.addEventListener("visibilitychange", () => {
+    scheduleStats();
+    if (!document.hidden) loadFilterlistStats();
+  });
   window.addEventListener("unload", () => {
     clearInterval(updateTimer);
     clearTimeout(notificationTimer);

@@ -1,4 +1,7 @@
 {
+  "moreDomains": {
+    "message": "ドメインをさらに表示"
+  },
   "password": {
     "message": "パスワード"
   },

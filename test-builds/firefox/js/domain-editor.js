@@ -9,7 +9,7 @@ SafeGuard.domainEditor = {
     const feedback = element("domainFeedback");
     const search = element("domainSearch");
     const filter = element("domainFilter");
-    function validate() {
+    function validate(current = lists()) {
       feedback.textContent = "";
       for (const id of ids) {
         for (const raw of element(id).value.split("\n")) {
@@ -21,7 +21,7 @@ SafeGuard.domainEditor = {
           }
         }
       }
-      const [trusted, untrusted] = lists();
+      const [trusted, untrusted] = current;
       const blocked = new Set(untrusted);
       const conflict = trusted.find((host) => blocked.has(host));
       if (conflict) {
@@ -43,42 +43,77 @@ SafeGuard.domainEditor = {
       markDirty();
       renderList();
     }
+    const list = element("domainList");
+    const more = element("moreDomains");
+    const batchSize = 50;
+    let limit = batchSize,
+      entries = [],
+      rows = new Map();
+    function makeRow(id, host) {
+      const row = document.createElement("div");
+      row.className = "row domain";
+      const name = document.createElement("b");
+      name.textContent = host;
+      const choice = document.createElement("select");
+      choice.setAttribute("aria-label", tr("domainRating") + ": " + host);
+      for (const key of ids) choice.add(new Option(rating(key), key));
+      choice.value = id;
+      choice.onchange = () => move(host, choice.value, id);
+      const remove = document.createElement("button");
+      remove.textContent = tr("removeDomain");
+      remove.setAttribute("aria-label", remove.textContent + ": " + host);
+      remove.onclick = () => move(host, null, id);
+      row.append(name, choice, remove);
+      return row;
+    }
     function renderList() {
-      validate();
-      const list = element("domainList");
-      list.replaceChildren();
-      const entries = lists();
+      entries = lists();
+      validate(entries);
+      rows.clear();
       element("domainCounts").textContent = ids
         .map((id, i) => rating(id) + ": " + entries[i].length)
         .join(" · ");
+      display();
+    }
+    function display() {
       const query = search.value.toLowerCase().trim();
-      ids.forEach((id, i) => {
-        if (filter.value !== "all" && filter.value !== id) return;
+      const next = new Map();
+      more.hidden = true;
+      matches: for (const [i, id] of ids.entries()) {
+        if (filter.value !== "all" && filter.value !== id) continue;
         for (const host of entries[i]) {
           if (!host.includes(query)) continue;
-          const row = document.createElement("div");
-          row.className = "row domain";
-          const name = document.createElement("b");
-          name.textContent = host;
-          const choice = document.createElement("select");
-          choice.setAttribute("aria-label", tr("domainRating") + ": " + host);
-          for (const key of ids) choice.add(new Option(rating(key), key));
-          choice.value = id;
-          choice.onchange = () => move(host, choice.value, id);
-          const remove = document.createElement("button");
-          remove.textContent = tr("removeDomain");
-          remove.setAttribute("aria-label", remove.textContent + ": " + host);
-          remove.onclick = () => move(host, null, id);
-          row.append(name, choice, remove);
-          list.append(row);
+          if (next.size === limit) {
+            more.hidden = false;
+            break matches;
+          }
+          const key = id + ":" + host;
+          next.set(key, rows.get(key) ?? makeRow(id, host));
         }
-      });
-      if (!list.children.length)
+      }
+      for (const [key, row] of rows) if (!next.has(key)) row.remove();
+      if (!next.size)
         list.textContent = tr(
           entries.some((arr) => arr.length) ? "noMatches" : "emptyDomains",
         );
+      else {
+        if (!rows.size) list.replaceChildren();
+        let cursor = list.firstChild;
+        for (const row of next.values()) {
+          if (row !== cursor) list.insertBefore(row, cursor);
+          else cursor = cursor.nextSibling;
+        }
+      }
+      rows = next;
     }
-    search.oninput = filter.onchange = renderList;
+    search.oninput = filter.onchange = () => {
+      limit = batchSize;
+      display();
+    };
+    more.onclick = () => {
+      limit += batchSize;
+      display();
+    };
     const domain = element("domain");
     domain.oninput = () => domain.setCustomValidity("");
     element("domainForm").onsubmit = (event) => {
