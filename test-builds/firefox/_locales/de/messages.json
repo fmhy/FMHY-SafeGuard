@@ -1,4 +1,41 @@
 {
+  "statusSuperstar": {
+    "message": "$DOMAIN$ ist ein <strong>Superstar</strong> bei FMHY.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Gelistet unter"
+  },
+  "viewRecentRemovals": {
+    "message": "Kürzlich entfernte Seiten ansehen →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "FMHY hat <strong>$DOMAIN$</strong> kürzlich aus seinen Listen entfernt.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "Zwei Tonspuren"
+  },
+  "tagExternalSubs": {
+    "message": "Externe Untertitel"
+  },
+  "tagAdToggle": {
+    "message": "Werbung abschaltbar"
+  },
+  "superstarIcon": {
+    "message": "FMHY-Superstar"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"

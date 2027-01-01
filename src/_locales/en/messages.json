@@ -1,4 +1,16 @@
 {
+  "tagDualAudio": {
+    "message": "Dual Audio"
+  },
+  "tagExternalSubs": {
+    "message": "External Subs"
+  },
+  "tagAdToggle": {
+    "message": "Ad-Toggle"
+  },
+  "superstarIcon": {
+    "message": "FMHY Superstar"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"

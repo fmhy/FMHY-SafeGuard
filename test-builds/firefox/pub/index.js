@@ -156,6 +156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         newBadge,
         response.wikiAdded,
         newBadge.title,
+        window.i18n.getCurrentLanguage(),
       );
       // Update the popup with the result
       handleStatusUpdate(response.status, displayUrl, response);
@@ -193,10 +194,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const listed = status === "safe" || status === "starred";
     if (listed && Array.isArray(guideTags)) {
       const tags = document.getElementById("guide-tags");
+      const tagKeys = new Map([
+        ["Dual Audio", "tagDualAudio"],
+        ["External Subs", "tagExternalSubs"],
+        ["Ad-Toggle", "tagAdToggle"],
+      ]);
       for (const tag of guideTags) {
         if (typeof tag !== "string" || !tag.trim()) continue;
         const chip = document.createElement("span");
-        chip.textContent = tag;
+        chip.textContent = tagKeys.has(tag)
+          ? window.i18n.getMessage(tagKeys.get(tag))
+          : tag;
         tags.append(chip);
       }
     }
@@ -315,7 +323,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     statusIcon.src = icons[status] || icons["unknown"];
     statusIcon.alt = superstar
-      ? "FMHY Superstar"
+      ? window.i18n.getMessage("superstarIcon")
       : status === "no_data"
         ? "Not listed in FMHY"
         : "Site status";

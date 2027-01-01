@@ -79,13 +79,13 @@ SafeGuard.settings = (() => {
       : NaN;
   }
 
-  function attachBadgeTooltip(badge, day, fallback) {
+  function attachBadgeTooltip(badge, day, fallback, locale) {
     if (typeof day !== "string" || !isNewListing(day)) {
       badge.title = fallback;
       return;
     }
     const added = wikiDate(day);
-    const date = new Date(added).toLocaleDateString(undefined, {
+    const date = new Date(added).toLocaleDateString(locale, {
       dateStyle: "long",
       timeZone: "UTC",
     });
@@ -108,7 +108,7 @@ SafeGuard.settings = (() => {
     function show() {
       if (tip || !isNewListing(day)) return;
       const days = Math.floor((Date.now() - added) / 86400000);
-      const relative = new Intl.RelativeTimeFormat(undefined, {
+      const relative = new Intl.RelativeTimeFormat(locale, {
         numeric: "auto",
       }).format(-days, "day");
       tip = document.createElement("div");
@@ -122,7 +122,7 @@ SafeGuard.settings = (() => {
       heading.style.cssText =
         "all: unset; display: block; font-weight: 700; color: white";
       heading.textContent =
-        relative.charAt(0).toLocaleUpperCase() + relative.slice(1);
+        relative.charAt(0).toLocaleUpperCase(locale) + relative.slice(1);
       tip.append(heading, date);
       document.body.append(tip);
       const rect = badge.getBoundingClientRect();

@@ -1,4 +1,41 @@
 {
+  "statusSuperstar": {
+    "message": "$DOMAIN$ est une <strong>superstar</strong> de FMHY.",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "Rubrique"
+  },
+  "viewRecentRemovals": {
+    "message": "Voir les retraits récents →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "FMHY a récemment retiré <strong>$DOMAIN$</strong> de ses guides.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "Deux pistes audio"
+  },
+  "tagExternalSubs": {
+    "message": "Sous-titres externes"
+  },
+  "tagAdToggle": {
+    "message": "Pub désactivable"
+  },
+  "superstarIcon": {
+    "message": "Superstar de FMHY"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"

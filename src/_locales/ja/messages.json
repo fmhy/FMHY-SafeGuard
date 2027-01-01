@@ -1,4 +1,41 @@
 {
+  "statusSuperstar": {
+    "message": "$DOMAIN$ は FMHY の<strong>スーパースター</strong>です。",
+    "description": "Superstar recommendation, not a safety rating",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "listedIn": {
+    "message": "掲載先"
+  },
+  "viewRecentRemovals": {
+    "message": "最近削除されたサイトを見る →"
+  },
+  "statusRecentlyRemoved": {
+    "message": "<strong>$DOMAIN$</strong> は最近 FMHY のガイドから削除されました。",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "tagDualAudio": {
+    "message": "二重音声"
+  },
+  "tagExternalSubs": {
+    "message": "外部字幕"
+  },
+  "tagAdToggle": {
+    "message": "広告の切り替え"
+  },
+  "superstarIcon": {
+    "message": "FMHY のスーパースター"
+  },
   "extensionName": {
     "message": "FMHY SafeGuard",
     "description": "Name of the extension"

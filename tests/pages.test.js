@@ -332,3 +332,63 @@ test("popup formatting preserves repository and shared-host resource identities"
     );
   }
 });
+test("every shipped locale includes all UI messages and substitutions", () => {
+  const locales = require("node:fs").readdirSync(
+    path.join(__dirname, "../src/_locales"),
+  );
+  const english = JSON.parse(read("src/_locales/en/messages.json"));
+  for (const lang of locales) {
+    const messages = JSON.parse(read(`src/_locales/${lang}/messages.json`));
+    for (const [key, entry] of Object.entries(english)) {
+      const value = messages[key]?.message;
+      assert.ok(value?.trim(), `${lang}: missing ${key}`);
+      for (const [name, placeholder] of Object.entries(
+        entry.placeholders || {},
+      )) {
+        assert.equal(
+          messages[key].placeholders?.[name]?.content,
+          placeholder.content,
+          `${lang}: ${key}/${name}`,
+        );
+        assert.ok(
+          value.toLowerCase().includes(`$${name.toLowerCase()}$`),
+          `${lang}: ${key} lost ${name}`,
+        );
+      }
+    }
+  }
+});
+test("popup honors the selected Japanese locale for recommendations, chips, dates and removals", async (t) => {
+  const browser = createBrowser(memoryStorage({ language: "ja" }));
+  const today = new Date().toISOString().slice(0, 10);
+  browser.api.runtime.sendMessage = async () => ({
+    status: "starred",
+    glowingStar: true,
+    guideTags: ["Dual Audio", "External Subs", "Ad-Toggle"],
+    isNew: true,
+    wikiAdded: today,
+    guideLabel: "Video › Streaming",
+    fmhyUrl: "https://fmhy.net/video",
+  });
+  const { document, window } = await page("index", browser);
+  t.after(() => window.close());
+  assert.match(
+    document.querySelector("#status-message").textContent,
+    /スーパースター/,
+  );
+  assert.match(document.querySelector("#guide-tags").textContent, /外部字幕/);
+  assert.match(document.querySelector("#listed-in").textContent, /掲載/);
+  const badge = document.querySelector("#new-badge");
+  badge.dispatchEvent(new window.Event("mouseenter"));
+  assert.match(document.querySelector(".fmhy-date-tip").textContent, /今日/);
+  browser.api.runtime.sendMessage = async () => ({
+    status: "no_data",
+    recentlyRemoved: true,
+  });
+  const removed = await page("index", browser);
+  t.after(() => removed.window.close());
+  assert.match(
+    removed.document.querySelector("#status-message").textContent,
+    /削除/,
+  );
+});
