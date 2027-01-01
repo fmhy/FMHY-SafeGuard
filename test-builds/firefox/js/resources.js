@@ -211,26 +211,30 @@ SafeGuard.resources = (() => {
     const index = new Map();
 
     for (const url of urls) {
-      const normalizedUrl = normalizeResourceUrl(url);
-      if (!normalizedUrl) continue;
-
+      const canonical = normalizeResourceUrl(url);
+      if (!canonical) continue;
+      // Reuse the stored string rather than retaining another URL serialization.
+      const normalizedUrl = canonical === url ? url : canonical;
       const parsedUrl = new URL(normalizedUrl);
       const hostname = parsedUrl.hostname.replace(/^www\./, "").toLowerCase();
       // Most hosts have just one listing. Only shared hosts with multiple
       // resources need secondary path buckets.
       const bucket = index.get(hostname);
       if (!bucket) {
-        index.set(hostname, [normalizedUrl]);
+        index.set(hostname, normalizedUrl);
         continue;
       }
-      if (Array.isArray(bucket)) {
+      if (typeof bucket === "string") {
         if (!isSharedResourceHost(hostname)) {
-          bucket.push(normalizedUrl);
+          index.set(hostname, [bucket, normalizedUrl]);
           continue;
         }
         const paths = { roots: [], byFirstPathSegment: new Map() };
         index.set(hostname, paths);
-        addPath(paths, bucket[0], new URL(bucket[0]));
+        addPath(paths, bucket, new URL(bucket));
+      } else if (Array.isArray(bucket)) {
+        bucket.push(normalizedUrl);
+        continue;
       }
       addPath(index.get(hostname), normalizedUrl, parsedUrl);
     }
@@ -272,6 +276,11 @@ SafeGuard.resources = (() => {
       const indexedResources = resourceIndex.get(candidateHost);
       if (!indexedResources) continue;
 
+      if (typeof indexedResources === "string") {
+        if (urlMatchesListedResource(normalizedUrl, indexedResources))
+          return indexedResources;
+        continue;
+      }
       let resources;
       if (Array.isArray(indexedResources)) {
         resources = indexedResources;

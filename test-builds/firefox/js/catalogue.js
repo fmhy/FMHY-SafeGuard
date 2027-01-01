@@ -195,18 +195,23 @@ SafeGuard.createCatalogue = ({
       for (const response of responses) response.body?.cancel().catch(() => {});
       return snapshot;
     }
-    const guides = await Promise.all(
-      responses.map((response) => response.text()),
-    );
-    const allUrls = [];
-    const starredUrls = [];
+    // Consume bodies in catalogue order, keeping only one decoded guide at a time.
+    const allUrls = new Set();
+    const starredUrls = new Set();
+    function collect(target, urls) {
+      for (const url of urls) {
+        const key = resources.normalizeResourceUrl(url);
+        if (key) target.add(key);
+      }
+    }
     const fmhyResourceMap = {};
     const guideMetadata = {};
     const sectionLabels = {};
     const sectionIds = new Map();
-    guides.forEach((markdown, index) => {
-      allUrls.push(...parser.extractUrlsFromMarkdown(markdown));
-      starredUrls.push(...parser.extractStarredUrlsFromMarkdown(markdown));
+    for (const [index, response] of responses.entries()) {
+      const markdown = await response.text();
+      collect(allUrls, parser.extractUrlsFromMarkdown(markdown));
+      collect(starredUrls, parser.extractStarredUrlsFromMarkdown(markdown));
       const name = new URL(config.safeListURLs[index]).pathname
         .split("/")
         .pop()
@@ -223,15 +228,12 @@ SafeGuard.createCatalogue = ({
         if (!sectionIds.has(guide)) sectionIds.set(guide, sectionIds.size);
         fmhyResourceMap[normalized] = sectionIds.get(guide);
       }
-    });
-    const uniqueResources = (urls) => [
-      ...new Set(urls.map(resources.normalizeResourceUrl).filter(Boolean)),
-    ];
+    }
     const sectionUrls = [...sectionIds.keys()];
-    const safeSiteList = uniqueResources(allUrls);
+    const safeSiteList = [...allUrls];
     return {
       safeSiteList,
-      starredSites: uniqueResources(starredUrls),
+      starredSites: [...starredUrls],
       fmhyResourceMap,
       sectionUrls,
       sectionLabels,
