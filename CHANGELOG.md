@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v1.5.0 (01/01/2027)
+
+#### **What's new**
+
+- See FMHY Superstars separately from ordinary stars, and open a listing's guide section from the popup ([#103](https://github.com/fmhy/FMHY-SafeGuard/issues/103), [#104](https://github.com/fmhy/FMHY-SafeGuard/issues/104)). Stars are recommendations, not safety ratings.
+- See streaming features, notes, public archive passwords and invite codes when the listing supplies them. Choose which details appear under **Popup Appearance**.
+- NEW badges show FMHY's addition date when available. A separate notice indicates listings that disappeared from your local catalogue within the past 30 days. Removal alone does not mean a site is unsafe.
+- Explore six settings sections with live previews, accessible theme controls, recommendation counts and translations in all seven supported languages.
+
+#### **Fixes and performance**
+
+- Search and filter personal domains, change their classification in place and resolve conflicting bulk edits before saving. Existing conflicts default to untrusted.
+- Reuse unchanged guides, reduce catalogue memory use and render large domain lists in batches. Disabling notes now skips their lookups.
+
 ## v1.4.7 (12/06/2026)
 
 #### **🐞 Bug Fixes**

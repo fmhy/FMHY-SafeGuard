@@ -14,7 +14,7 @@
 
 # 🛡️ What is FMHY SafeGuard?
 
-**FMHY SafeGuard** is a browser extension that keeps you safe by checking websites against the latest filterlists from [FMHY Filterlist](https://github.com/fmhy/FMHYFilterlist). The extension categorizes websites as starred, safe, unsafe, or potentially dangerous, giving you peace of mind while browsing.
+**FMHY SafeGuard** checks sites against [FMHY filterlists](https://github.com/fmhy/FMHYFilterlist) and guides. It shows known warnings, recommendations and listing details. A listing is not a guarantee of safety, and an unlisted site is not automatically dangerous.
 
 <p align="center">
   <img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/header-v2.png" style="width: 300px">
@@ -25,6 +25,7 @@
     <tr>
       <td><img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/icons/default.png" style="width: 144px"></td>
       <td><img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/icons/starred.png" style="width: 144px"></td>
+      <td><img src="src/res/icons/glowing.png" width="144" alt="Superstar"></td>
       <td><img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/icons/safe.png" style="width: 144px"></td>
       <td><img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/icons/potentially_unsafe.png" style="width: 144px"></td>
       <td><img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/icons/unsafe.png" style="width: 144px"></td>
@@ -32,6 +33,7 @@
     <tr>
       <td>Not in Wiki</td>
       <td>Starred</td>
+      <td>Superstar</td>
       <td>Safe</td>
       <td>Potentially Unsafe</td>
       <td>Unsafe</td>
@@ -49,26 +51,25 @@
 ***
 
 # 🌟 Key Features
-- **Real-time Site Status**: Instant feedback on whether a site is starred, safe, unsafe, or potentially unsafe, with visual toolbar icons.
-- **Updated Filterlists**: Utilizes the frequently updated FMHY filterlist to ensure protection from the latest unsafe domains.
-- **Pop-up Alerts**: Get easy-to-read pop-ups that inform you about the site status and allow further action.
-- **Search Engine-Focused Highlighting**: Seamlessly highlights links on search engines with colors and icons, instantly showing if a site is safe or unsafe. (Potentially unsafe sites are handled by the toolbar, popup, and warning page — not by SERP highlighting.)
-- **NEW Badges**: A grey NEW pill marks sites added to FMHY in the last 7 days, in search results and the popup. It only says a listing is recent and is not a separate safety rating. You can turn it off in Settings.
-- **FMHY Notes**: View relevant notes from the FMHY wiki when visiting mapped websites with 80+ domain mappings.
-- **Unsafe Site Reasons**: See exactly why a site is flagged as unsafe with detailed reasons and clickable evidence links.
-- **Site Passwords & Invite Codes**: Automatically displays passwords or invite codes for sites that require them, with easy click-to-copy functionality.
+- **Safety and recommendations**: Check the toolbar or open the popup for a site's status. ⭐ Starred and 🌟 Superstar are FMHY recommendations. Warnings take precedence over recommendations.
+- **Guide details**: Follow **Listed in** to the relevant FMHY section. Where available, see streaming features and copy public passwords or invite codes. SafeGuard does not fill them into forms.
+- **Recent changes**: A NEW badge lasts seven days. When FMHY supplies a date, hover over or focus the badge to see it. Otherwise SafeGuard can use when it first observed the addition. Recent removals are based on local updates, not an official removal date.
+- **Search highlighting**: Customize link colors and warning banners. Check the toolbar and popup for potentially unsafe listings. The optional warning page interrupts navigation to unsafe sites.
+- **FMHY notes**: Open the popup to read a linked note. Turn notes off to skip those requests.
 - **Multi-Language Support**: Available in 7 languages: English, Spanish, Russian, German, Portuguese, French, and Japanese.
 - **Theme Options**: Beautiful dark, light, and AMOLED themes with system preference detection.
 
 # 📋 Usage Instructions
 
 1. **Install the Extension**: Install FMHY SafeGuard from the [Releases Page](https://github.com/fmhy/FMHY-SafeGuard/releases) or the [Firefox page](https://addons.mozilla.org/en-US/firefox/addon/fmhy-safeguard/)/[Chrome Page](https://chromewebstore.google.com/detail/fmhy-safeguard/ihcppnlmkfeclmehgdhjkglkbmiemnmp).
-2. **Browse Securely**: Visit any website and the toolbar icon will automatically update to reflect the site’s safety status (Starred, Safe, Unsafe, Potentially Unsafe).
-3. **View More Info**: Click the extension icon to open a popup with detailed site status information, including a link to contribute or report unknown sites (Coming soon!).
+2. **Check a site**: Open the toolbar popup to see the matching listing, available details and any warning reason.
+3. **Customize SafeGuard**: Open Settings, change your preferences and select **Save Settings**. See the [settings guide](docs/settings.md) for screenshots and examples.
+
+![SafeGuard 1.5.0 Overview showing filterlist statistics and recommendations](assets/settings-150/overview.png)
 
 # 🔒 Why Choose FMHY SafeGuard?
 
-- **Up-to-date Protection**: Always uses the latest FMHY filterlist to block unsafe or malicious websites.
+- **Up-to-date Protection**: Refreshes lists on a schedule and keeps cached results if a download fails.
 - **Clean User Interface**: Simple, non-intrusive design to help you stay informed without cluttering your browsing experience.
 - **Free and Open Source**: Available on GitHub, fully customizable and open to community contributions.
 
@@ -77,7 +78,7 @@
 To start using FMHY SafeGuard, follow these steps:
 1. Download the extension from the [Releases page](https://github.com/fmhy/FMHY-SafeGuard/releases) or the [Firefox page](https://addons.mozilla.org/en-US/firefox/addon/fmhy-safeguard/)/[Chrome Page](https://chromewebstore.google.com/detail/fmhy-safeguard/ihcppnlmkfeclmehgdhjkglkbmiemnmp).
 2. Install it into your browser and start browsing securely.
-3. Customize settings, such as theme, filtered site count, warning page toggles, and filter update frequency.
+3. Customize settings, such as theme, popup details, warning page and update frequency.
 
 # 💬 Support & Contributions
 

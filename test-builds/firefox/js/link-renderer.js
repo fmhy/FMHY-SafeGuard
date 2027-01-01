@@ -80,7 +80,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     .fmhy-unsafe-badge {
       display: inline-block !important;
       color: #ffffff !important;
-      background-color: #ff0000 !important;
+      background-color: #bd2026 !important;
       border-radius: 4px !important;
       padding: 0 5px !important;
       font-size: 12px !important;
@@ -183,7 +183,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     // For all other search engines, create a badge element
     const badge = document.createElement("span");
     Object.assign(badge.style, {
-      backgroundColor: "#ff0000",
+      backgroundColor: "#bd2026",
       color: "#fff",
       padding: "2px 6px",
       fontWeight: "bold",

@@ -38,7 +38,7 @@ body[data-theme="light"] {
   --ink: #0f172a;
   --muted: #475569;
   --accent: var(--blue);
-  --blue: #326da9;
+  --blue: #2c649e;
   --tint: #dceaf7;
   --on: #3978ba;
 }
@@ -523,7 +523,7 @@ h2 {
 }
 .result > span[id] {
   display: block;
-  color: var(--blue);
+  color: var(--ink);
   margin-top: 3px;
   font-size: 16px;
 }
