@@ -21,6 +21,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     }
     badges.get(link)?.remove();
     badges.delete(link);
+    newBadges.get(link)?.dispatchEvent(new Event("mouseleave"));
     newBadges.get(link)?.remove();
     newBadges.delete(link);
     link.removeAttribute("data-fmhy-unsafe");
@@ -92,7 +93,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
 
   // Neutral pill matching fmhy.net's NEW badge. It says nothing about safety,
   // so it stays grey regardless of the trusted highlight color.
-  function addNewBadge(link, label, title) {
+  function addNewBadge(link, label, title, day) {
     // Only result titles get the pill. Favicon, cite and sitelink anchors
     // for the same domain would otherwise repeat it or claim it first.
     const titleSelector = "h1, h2, h3, h4, [role='heading'], .title";
@@ -102,7 +103,7 @@ SafeGuard.createLinkRenderer = (getSettings) => {
     const badge = document.createElement("span");
     badge.className = "fmhy-new-badge";
     badge.textContent = label;
-    badge.title = title;
+    SafeGuard.settings.attachBadgeTooltip(badge, day, title);
     const style = {
       display: "inline-block",
       margin: "0 0 0 6px",

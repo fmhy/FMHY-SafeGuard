@@ -104,12 +104,14 @@ test("popup shows the NEW pill only for new listings when the setting is on", as
         : { matchedUrl: "https://safe.example/docs", ...response };
     const env = await page("index", browser);
     t.after(() => env.window.close());
-    if (visible)
-      assert.ok(
-        env.document
-          .getElementById("new-badge")
-          .title.includes(response.wikiAdded.slice(0, 4)),
-      );
+    if (visible) {
+      const badge = env.document.getElementById("new-badge");
+      badge.focus();
+      const tip = env.document.querySelector(".fmhy-date-tip");
+      assert.ok(tip.textContent.includes(response.wikiAdded.slice(0, 4)));
+      badge.blur();
+      assert.equal(tip.isConnected, false);
+    }
     assert.equal(
       env.document.getElementById("new-badge").classList.contains("visible"),
       visible,

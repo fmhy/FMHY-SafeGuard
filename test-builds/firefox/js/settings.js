@@ -79,13 +79,65 @@ SafeGuard.settings = (() => {
       : NaN;
   }
 
-  function badgeTitle(day, fallback) {
-    if (typeof day !== "string" || !isNewListing(day)) return fallback;
-    const date = new Date(wikiDate(day)).toLocaleDateString(undefined, {
+  function attachBadgeTooltip(badge, day, fallback) {
+    if (typeof day !== "string" || !isNewListing(day)) {
+      badge.title = fallback;
+      return;
+    }
+    const added = wikiDate(day);
+    const date = new Date(added).toLocaleDateString(undefined, {
       dateStyle: "long",
       timeZone: "UTC",
     });
-    return `${date} · ${fallback}`;
+    badge.removeAttribute("data-i18n-title");
+    badge.title = "";
+    badge.tabIndex = 0;
+    badge.style.cursor = "help";
+    badge.setAttribute("aria-label", `${badge.textContent}: ${date}`);
+    let tip;
+    function hide() {
+      tip?.remove();
+      tip = null;
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", hide);
+      document.removeEventListener("keydown", dismiss);
+    }
+    function dismiss(event) {
+      if (event.key === "Escape") hide();
+    }
+    function show() {
+      if (tip || !isNewListing(day)) return;
+      const days = Math.floor((Date.now() - added) / 86400000);
+      const relative = new Intl.RelativeTimeFormat(undefined, {
+        numeric: "auto",
+      }).format(-days, "day");
+      tip = document.createElement("div");
+      tip.className = "fmhy-date-tip";
+      tip.setAttribute("role", "tooltip");
+      tip.style.cssText = `all: initial; position: fixed; z-index: 2147483647; pointer-events: none;
+        background: #202124; border: 1px solid #44464b; border-radius: 8px;
+        padding: 8px 12px; color: #e5e5e7; font: 13px/1.5 system-ui, sans-serif;
+        box-shadow: 0 4px 12px #0003; width: max-content; max-width: calc(100vw - 40px);`;
+      const heading = document.createElement("div");
+      heading.style.cssText =
+        "all: unset; display: block; font-weight: 700; color: white";
+      heading.textContent =
+        relative.charAt(0).toLocaleUpperCase() + relative.slice(1);
+      tip.append(heading, date);
+      document.body.append(tip);
+      const rect = badge.getBoundingClientRect();
+      const left = rect.left + (rect.width - tip.offsetWidth) / 2;
+      const above = rect.top - tip.offsetHeight - 7;
+      tip.style.left = `${Math.max(6, Math.min(left, window.innerWidth - tip.offsetWidth - 6))}px`;
+      tip.style.top = `${above >= 6 ? above : rect.bottom + 7}px`;
+      window.addEventListener("scroll", hide, true);
+      window.addEventListener("resize", hide);
+      document.addEventListener("keydown", dismiss);
+    }
+    badge.addEventListener("mouseenter", show);
+    badge.addEventListener("focus", show);
+    badge.addEventListener("mouseleave", hide);
+    badge.addEventListener("blur", hide);
   }
 
   function isNewListing(firstSeen, now = Date.now()) {
@@ -135,7 +187,7 @@ SafeGuard.settings = (() => {
     read,
     initialize,
     isNewListing,
-    badgeTitle,
+    attachBadgeTooltip,
     periodInMinutes,
     nextUpdateTime,
     shouldUpdate,

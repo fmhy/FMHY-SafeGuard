@@ -244,7 +244,11 @@ test("recently added domains get one neutral NEW pill beside the result title", 
   assert.equal(badges.length, 1);
   const [badge] = badges;
   assert.equal(badge.textContent, "New");
-  assert.ok(badge.title.includes(recent.slice(0, 4)));
+  badge.dispatchEvent(new env.window.Event("mouseenter"));
+  const tip = env.document.querySelector(".fmhy-date-tip");
+  assert.ok(tip.textContent.includes(recent.slice(0, 4)));
+  badge.dispatchEvent(new env.window.Event("mouseleave"));
+  assert.equal(tip.isConnected, false);
   assert.equal(badge.previousElementSibling.textContent, "Fresh");
   assert.equal(
     badge.style.getPropertyValue("background-color"),

@@ -155,7 +155,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const displayUrl = formatDisplayUrl(response, currentUrl);
 
-      newBadge.title = SafeGuard.settings.badgeTitle(
+      SafeGuard.settings.attachBadgeTooltip(
+        newBadge,
         response.wikiAdded,
         newBadge.title,
       );

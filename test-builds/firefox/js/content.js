@@ -319,10 +319,8 @@
           addNewBadge(
             link,
             newBadgeLabel,
-            SafeGuard.settings.badgeTitle(
-              newDomains[linkDomain],
-              newBadgeTitle,
-            ),
+            newBadgeTitle,
+            newDomains[linkDomain],
           )
         ) {
           newBadgeDomains.add(linkDomain);
