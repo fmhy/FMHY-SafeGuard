@@ -58,6 +58,10 @@
   function setTheme(theme, persist = true) {
     if (!themes.includes(theme)) return;
     body.dataset.theme = theme;
+    document.querySelectorAll("img[data-preview]").forEach((image) => {
+      const suffix = theme === (image.dataset.defaultTheme || "light") ? "" : `-${theme}`;
+      image.src = `assets/${image.dataset.preview}${suffix}.png`;
+    });
     if (persist) localStorage.setItem("theme", theme);
     updateThemeControls();
   }
