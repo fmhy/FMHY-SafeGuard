@@ -5,12 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description"
-    content="FMHY SafeGuard checks sites and links against community-maintained FMHY data while you browse." />
+    content="FMHY SafeGuard checks sites and links against community-maintained FMHY data and brings recommendations, notes, and guide details to your toolbar." />
   <meta name="theme-color" content="#17181a" />
   <meta name="darkreader-lock" />
   <title>FMHY SafeGuard | FMHY knowledge in your toolbar</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 
 <body>
@@ -24,6 +24,7 @@
       </a>
       <ul class="nav-links">
         <li><a href="#features">Features</a></li>
+        <li><a href="#settings">Settings</a></li>
         <li><a href="#installation">Installation</a></li>
         <li><a href="#usage">Usage</a></li>
         <li><a href="#support">Support</a></li>
@@ -62,6 +63,7 @@
     </nav>
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#features">Features</a>
+      <a href="#settings">Settings</a>
       <a href="#installation">Installation</a>
       <a href="#usage">Usage</a>
       <a href="#support">Support</a>
@@ -73,31 +75,34 @@
       <div class="hero-copy reveal">
         <p class="eyebrow">FMHY knowledge in your toolbar</p>
         <h1 id="hero-title">FMHY, beside you.</h1>
-        <p class="hero-summary">SafeGuard checks sites and links against FMHY data while you browse.</p>
+        <p class="hero-summary">SafeGuard checks sites and links against FMHY data, with recommendations, notes, and guide details right in your toolbar.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#installation">Get SafeGuard</a>
           <a class="button button-secondary" href="#features">See what it checks</a>
         </div>
+        <a class="release-pill" href="https://github.com/fmhy/FMHY-SafeGuard/releases/tag/v1.5.0" target="_blank" rel="noreferrer">What's new in v1.5.0 <span aria-hidden="true">&#8599;</span></a>
       </div>
 
       <div class="hero-popup-stage reveal">
-        <img class="popup-preview" src="assets/header-v2.png"
-          alt="FMHY SafeGuard popup marking fmhy.net as an FMHY-related site" width="342" height="290" />
+        <img class="popup-preview" data-preview="header-150" src="assets/header-150.png"
+          alt="FMHY SafeGuard popup marking cinelite.st as an FMHY Superstar, with its guide category and 4K, Dual Audio, and Ad-Toggle tags" width="342" height="324" />
       </div>
     </section>
 
     <section class="status-strip reveal" aria-label="SafeGuard site statuses">
+      <article><img src="assets/icons/glowing.png" alt="" width="44" height="44" /><div><strong>Superstar</strong><span>Top FMHY pick</span></div></article>
       <article><img src="assets/icons/starred.png" alt="" width="44" height="44" /><div><strong>Starred</strong><span>FMHY pick</span></div></article>
       <article><img src="assets/icons/safe.png" alt="" width="44" height="44" /><div><strong>Safe</strong><span>Trusted list</span></div></article>
       <article><img src="assets/icons/default.png" alt="" width="44" height="44" /><div><strong>Unknown</strong><span>No match</span></div></article>
       <article><img src="assets/icons/potentially_unsafe.png" alt="" width="44" height="44" /><div><strong>Caution</strong><span>Possible risk</span></div></article>
       <article><img src="assets/icons/unsafe.png" alt="" width="44" height="44" /><div><strong>Unsafe</strong><span>Known risk</span></div></article>
     </section>
+    <p class="status-note reveal">Superstars and Stars highlight FMHY recommendations. They are not separate safety ratings.</p>
 
     <section id="features" class="features-section" aria-labelledby="features-title">
       <div class="section-intro reveal">
         <h2 id="features-title">The useful parts of FMHY, attached to the page.</h2>
-        <p>SafeGuard gives each link a status and keeps the supporting details one click away.</p>
+        <p>SafeGuard gives each link a status and brings FMHY recommendations and supporting details into the popup automatically.</p>
       </div>
 
       <div class="directory-layout">
@@ -107,30 +112,57 @@
             <p>Mark safe and unsafe links in search results and ordinary pages.</p>
           </article>
           <article>
+            <span class="feature-name">Superstars</span>
+            <p>Recognize FMHY's top picks with a distinct glowing badge, separate from ordinary stars.</p>
+          </article>
+          <article>
             <span class="feature-name">New listings</span>
             <p>Spot sites added to FMHY in the last 7 days by their grey NEW badge, in search results and the popup.</p>
+          </article>
+          <article>
+            <span class="feature-name">Guide details</span>
+            <p>Open the listing's FMHY category, with streaming tags like 4K, Dual Audio, External Subs, and Ad-Toggle.</p>
           </article>
           <article>
             <span class="feature-name">Warning reasons</span>
             <p>See why a domain was flagged and open the evidence when it is available.</p>
           </article>
           <article>
-            <span class="feature-name">FMHY notes</span>
-            <p>Bring wiki notes, passwords, and invite codes into the extension popup.</p>
+            <span class="feature-name">Automatic notes</span>
+            <p>Read FMHY notes, public passwords, and invite codes at a glance. Notes stay available offline and refresh with the lists.</p>
           </article>
           <article>
             <span class="feature-name">Personal controls</span>
-            <p>Change warning behavior, updates, colors, language, and theme.</p>
+            <p>Choose what appears in your popup, highlight links your way, and manage trusted and untrusted domains.</p>
           </article>
         </div>
         <div class="feature-visual reveal">
-          <img class="feature-popup-detail" src="assets/header-starred-details.png"
-            alt="FMHY SafeGuard popup marking cs.rin.ru as starred and showing a password and FMHY note" width="342"
-            height="533" />
+          <img class="feature-popup-detail" data-preview="spicetify" src="assets/spicetify.png"
+            alt="FMHY SafeGuard popup marking spicetify.app as starred, listing its Audio › Spotify Tools category and showing its FMHY note" width="320"
+            height="415" loading="lazy" />
           <div class="visual-note">
-            <strong>Context travels with the site.</strong>
-            <span>No separate lookup required.</span>
+            <strong>Context comes with the status.</strong>
+            <span>Notes, categories, and tags appear automatically.</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="settings-section" aria-labelledby="settings-title">
+      <div class="settings-layout">
+        <div class="settings-copy reveal">
+          <p class="eyebrow">Personalize it</p>
+          <h2 id="settings-title">Make SafeGuard yours.</h2>
+          <p>Choose what appears in your popup, tune link highlighting, and manage your domains in one place, with changes previewed as you go.</p>
+          <div class="settings-points">
+            <article><strong>Popup controls</strong><span>Decide which badges, notes, categories, tags, passwords, invite codes, and removal notices appear.</span></article>
+            <article><strong>Your domains</strong><span>Mark sites you trust or want warned about without changing FMHY's list.</span></article>
+            <article><strong>Four themes</strong><span>Follow your system, or pick Light, Dark, or AMOLED.</span></article>
+          </div>
+        </div>
+        <div class="settings-visual reveal">
+          <img data-preview="overview-150" data-default-theme="dark" src="assets/overview-150.png"
+            alt="FMHY SafeGuard settings overview showing filterlist statistics, starred sites, Superstars, and recent additions" width="1280" height="900" loading="lazy" />
         </div>
       </div>
     </section>
@@ -202,7 +234,7 @@
     <a href="https://fmhy.net" target="_blank" rel="noreferrer">FMHY.net</a>
   </footer>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=7"></script>
 </body>
 
 </html>

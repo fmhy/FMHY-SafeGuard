@@ -12,7 +12,7 @@
   --panel-hover: #27282e;
   --text: #eff0f2;
   --muted: #9da0aa;
-  --faint: #70737e;
+  --faint: #969aa7;
   --accent: #85c5ed;
   --accent-hover: #6bb8e7;
   --accent-text: #11181d;
@@ -33,8 +33,8 @@
   --panel-hover: #f7f8f9;
   --text: #17181a;
   --muted: #555a66;
-  --faint: #747985;
-  --accent: #1978ad;
+  --faint: #616674;
+  --accent: #126894;
   --accent-hover: #096696;
   --accent-text: #fbfcfd;
   --line: rgba(20, 27, 35, 0.11);
@@ -52,7 +52,7 @@
   --panel-hover: #111318;
   --text: #f3f4f6;
   --muted: #a0a4ae;
-  --faint: #747985;
+  --faint: #9196a3;
   --accent: #85c5ed;
   --accent-hover: #6bb8e7;
   --accent-text: #0a1014;
@@ -534,7 +534,7 @@ h1 {
 
 .status-strip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -570,7 +570,15 @@ h1 {
   font-size: 0.72rem;
 }
 
+.status-note {
+  margin: 14px 0 0;
+  color: var(--faint);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
 .features-section,
+.settings-section,
 .installation-section,
 .usage-section {
   padding: clamp(84px, 10vw, 128px) 0;
@@ -632,6 +640,45 @@ h1 {
   font-weight: 730;
 }
 
+.release-pill {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 680;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.release-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.release-pill:hover {
+  border-color: var(--line-strong);
+  background: var(--panel-hover);
+  color: var(--text);
+}
+
+.release-pill span {
+  transition: transform 160ms ease;
+}
+
+.release-pill:hover span {
+  transform: translate(1px, -1px);
+}
+
 .feature-index p {
   margin: 0;
   color: var(--muted);
@@ -683,6 +730,68 @@ h1 {
 .installation-section {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+}
+
+.settings-section {
+  border-top: 1px solid var(--line);
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 80px);
+}
+
+.settings-copy h2 {
+  margin-bottom: 16px;
+  font-size: clamp(2.35rem, 4.6vw, 4.2rem);
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+}
+
+.settings-copy > p:not(.eyebrow) {
+  max-width: 480px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+}
+
+.settings-points {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-points article {
+  display: grid;
+  grid-template-columns: 126px 1fr;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-points strong {
+  font-size: 0.88rem;
+  font-weight: 720;
+}
+
+.settings-points span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.settings-visual {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 24px 64px rgba(2, 8, 12, 0.2);
+}
+
+.settings-visual img {
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
 }
 
 .store-grid {
@@ -900,8 +1009,13 @@ h1 {
   }
 
   .directory-layout,
+  .settings-layout,
   .support-section {
     grid-template-columns: 1fr;
+  }
+
+  .settings-copy {
+    max-width: 720px;
   }
 
   .store-grid {
@@ -917,6 +1031,12 @@ h1 {
     grid-row: auto;
     justify-content: flex-start;
   }
+}
+
+@media (min-width: 681px) and (max-width: 1040px) {
+  .status-strip { grid-template-columns: repeat(3, 1fr); }
+  .status-strip article:nth-child(4) { border-left: 0; }
+  .status-strip article:nth-child(n + 4) { border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 680px) {
@@ -987,14 +1107,25 @@ h1 {
     border-top: 1px solid var(--line);
   }
 
-  .status-strip article:last-child {
-    grid-column: 1 / -1;
+  .status-strip article {
+    padding: 16px 6px;
+    gap: 6px;
   }
 
   .features-section,
+  .settings-section,
   .installation-section,
   .usage-section {
     padding: 76px 0;
+  }
+
+  .settings-points article {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .settings-visual {
+    padding: 6px;
   }
 
   .feature-index {
