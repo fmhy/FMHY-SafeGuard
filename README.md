@@ -17,7 +17,10 @@
 **FMHY SafeGuard** checks sites against [FMHY filterlists](https://github.com/fmhy/FMHYFilterlist) and guides. It shows known warnings, recommendations and listing details. A listing is not a guarantee of safety, and an unlisted site is not automatically dangerous.
 
 <p align="center">
-  <img src="https://github.com/fmhy/FMHY-SafeGuard/blob/main/assets/header-v2.png" style="width: 300px">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/popup-fmhy-light.png">
+    <img src="assets/popup-fmhy-dark.png" width="300" alt="SafeGuard popup identifying fmhy.net as an FMHY site">
+  </picture>
 </p>
 
 <div align="center">
